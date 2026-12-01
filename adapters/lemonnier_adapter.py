@@ -17,6 +17,15 @@ judge-approval-binding-20261108-0.36.3.json). Four comparisons, each its own cel
   D  the project's own verifier (approval_binding_verify_independent.py), run here on those 37 cases
 A second angle: one signed byte of one record and one payload byte of one approval case are changed in a copy, and
 both our reader and the project's verifier must flip. Exit 0 when every comparison agrees; 1 when any differs.
+
+A reader other than 0.36.3 runs the same checks on its own corpora (current mode: 0.39.0, in the hash-locked
+environment of requirements.txt), which the project's reports predate: the corpus holds members and cases the reports
+do not cover, and a few members whose expectation moved since. The run says which per member and exits 0 only when
+every disagreement is one of those two classes:
+  python -I adapters/lemonnier_adapter.py ../dps-scitt-decision-layer > adapters/lemonnier-run-0.39.0.txt
+  SKEW-ADDED   in the reader's corpus and not in the project's report; their verifier answers it differently from the MANIFEST
+  SKEW-MOVED   in the report, and the MANIFEST's expectation for it moved since the report
+  DIFFERS      anything else, a difference no corpus change explains (exit 1)
 The project's code runs from a copy in a temporary directory, with python -I, so nothing is written in its tree.
 """
 import base64
@@ -44,6 +53,7 @@ failures = []
 # result; the MANIFEST expects set-unreadable, which our reader produces. Both sides agree on the verdict.
 KNOWN = {"X17"}
 noted = []
+skewed = []
 
 
 def find(root, name):
@@ -235,13 +245,126 @@ def section_tamper(work):
     note(got["decision"] == "deny" and rc != 0, "T theirs allow-bound tampered: %s/%s" % (got["decision"], got["reason"]))
 
 
+# --- current mode: the corpora of a reader newer than the project's pin -------------------------------------------
+
+def surface(row):
+    return (row["got"], row["codes"], row.get("derivedTier"), row["notes"])
+
+
+def current_audit(gilda_dir, work):
+    root = CORPORA / "vectors-agent-audit-record"
+    manifest = json.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+    heads = ar.tree_heads(manifest)
+    own = {mid: findings for mid, _kind, findings in ar.judge(str(root)).members}
+    kept = {r["draftId"]: r for r in json.loads((gilda_dir / JUDGE_AR).read_text(encoding="utf-8"))["rows"]}
+    rc, out, err = run_theirs(work, "gilda_verify_independent.py", ["--corpus", str(root), "--report", str(work / "judge-c.json")])
+    rows = {r["draftId"]: r for r in json.loads((work / "judge-c.json").read_text(encoding="utf-8"))["rows"]}
+    entries = manifest["vectors"]
+    print("== A. audit record, corpus of this reader: %d members; the project's report covers %d" % (len(entries), len(kept)))
+    print("corpusDigest %s" % manifest["corpusDigest"])
+    print("their verifier, run fresh here: exit %d" % rc)
+    print("stdout-last-line:", out.splitlines()[-1] if out else "(none) " + err[-300:])
+    c = dict.fromkeys(("ours=manifest", "theirs=manifest", "answers-unchanged", "ours=report", "not-in-report", "added", "moved"), 0)
+    for entry in entries:
+        did = entry["draftId"]
+        raw = (root / entry["file"]).read_bytes()
+        v, codes, tier, _extra = ours_audit(entry, raw, manifest, heads)
+        mine = not own[entry["id"]]
+        row, old = rows[did], kept.get(did)
+        c["ours=manifest"] += mine
+        c["theirs=manifest"] += bool(row["agree"])
+        line = "%s %-13s ours=%s%s%s theirs=%s%s%s manifest-expects=%s%s; %s" % (
+            did, entry["kind"], v, codes, "/" + tier if v == "valid" else "", row["got"], row["codes"],
+            "/" + str(row["derivedTier"]) if row["got"] == "valid" else "", row["expected"], row["expectedCodes"],
+            "not in the project's report" if old is None else "in the project's report")
+        if old is None:
+            c["not-in-report"] += 1
+            klass = None if row["agree"] else "SKEW-ADDED"
+        else:
+            c["answers-unchanged"] += surface(old) == surface(row)
+            c["ours=report"] += v == old["got"] and codes == old["codes"] and (v != "valid" or tier == old["derivedTier"])
+            moved = (old["kind"], old["expected"], old["expectedCodes"]) != (row["kind"], row["expected"], row["expectedCodes"])
+            klass = "SKEW-MOVED" if moved else None
+        if not mine:
+            note(False, line)
+        elif klass:
+            c["added" if klass == "SKEW-ADDED" else "moved"] += 1
+            print("%-11s %s" % (klass, line))
+            skewed.append(line)
+        elif old is None:
+            note(bool(row["agree"]), line)
+        else:
+            same = v == old["got"] and codes == old["codes"] and (v != "valid" or tier == old["derivedTier"])
+            note(same and surface(old) == surface(row) and row["agree"], line, known=did in KNOWN)
+    n, r = len(entries), len(kept)
+    print("A-summary: ours=manifest %d of %d; their verifier=manifest %d of %d (%d SKEW-ADDED, %d SKEW-MOVED); "
+          "their answers on the %d members of their report equal their committed report on %d; ours=their report on %d of %d "
+          "(the %d that differ: %d SKEW-MOVED, %d known and explained); %d members not in their report" % (
+              c["ours=manifest"], n, c["theirs=manifest"], n, c["added"], c["moved"], r, c["answers-unchanged"],
+              c["ours=report"], r, r - c["ours=report"], c["moved"], r - c["ours=report"] - c["moved"], c["not-in-report"]))
+
+
+def current_approval(gilda_dir, work):
+    root = CORPORA / "vectors-approval-binding"
+    manifest = json.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+    kept = {r["id"]: r for r in json.loads((gilda_dir / JUDGE_AB).read_text(encoding="utf-8"))["rows"]}
+    rc, out, err = run_theirs(work, "approval_binding_verify_independent.py", ["--corpus", str(root), "--report", str(work / "judge-d.json")])
+    fresh = {r["id"]: r for r in json.loads((work / "judge-d.json").read_text(encoding="utf-8"))["rows"]}
+    print("== B. approval binding, corpus of this reader: %d cases; the project's report covers %d" % (len(manifest["vectors"]), len(kept)))
+    print("corpusDigest %s" % manifest["corpusDigest"])
+    print("their verifier, run fresh here: exit %d" % rc)
+    print("stdout-last-line:", out.splitlines()[-1] if out else "(none) " + err[-300:])
+    ours = theirs = same = added = 0
+    for entry in manifest["vectors"]:
+        got = ab.verify(root / entry["path"] / "record.json")
+        row, old = fresh[entry["id"]], kept.get(entry["id"])
+        ours += got == entry["expected"]
+        theirs += row["got"] == entry["expected"]
+        same += old is not None and old == row
+        line = "%s ours=%s/%s theirs=%s/%s manifest=%s/%s; %s" % (
+            entry["id"], got["decision"], got["reason"], row["got"]["decision"], row["got"]["reason"],
+            entry["expected"]["decision"], entry["expected"]["reason"], "not in the project's report" if old is None else "in the project's report")
+        if row["got"] != entry["expected"] and got == entry["expected"] and old is None:
+            added += 1
+            print("%-11s %s" % ("SKEW-ADDED", line))
+            skewed.append(line)
+        else:
+            note(got == entry["expected"] and row["got"] == entry["expected"] and (old is None or old == row), line)
+    n = len(manifest["vectors"])
+    print("B-summary: ours=manifest %d of %d; their verifier=manifest %d of %d (%d SKEW-ADDED); their rows for the %d cases of their "
+          "report equal their committed report on %d; %d cases not in their report" % (
+              ours, n, theirs, n, added, len(kept), same, n - len(kept)))
+
+
+def main_current(version, verifier):
+    print("note: the project's CI pins 0.36.3; this run uses", version, "on the corpora that reader ships, which postdate the project's reports")
+    gilda_dir = verifier.parent
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        for name in ("gilda_verify_independent.py", "approval_binding_verify_independent.py", "test_gilda_aggregation.py"):
+            shutil.copy(find(gilda_dir, name), work / name)
+        print("their verifier sha256", hashlib.sha256((work / "gilda_verify_independent.py").read_bytes()).hexdigest()[:16],
+              "approval", hashlib.sha256((work / "approval_binding_verify_independent.py").read_bytes()).hexdigest()[:16])
+        current_audit(gilda_dir, work)
+        current_approval(gilda_dir, work)
+        proc = subprocess.run([sys.executable, "-I", "-m", "unittest", "discover", "-s", str(work), "-p", "test_gilda_aggregation.py"],
+                              capture_output=True, text=True, env=dict(os.environ, GILDA_CORPUS=str(CORPORA / "vectors-agent-audit-record")), timeout=900)
+        lines = proc.stderr.strip().splitlines()
+        ran = next((l for l in lines if l.startswith("Ran ")), "")
+        note(proc.returncode == 0 and lines[-1] == "OK", "C their aggregation regression tests: exit %d, %s, %s" % (proc.returncode, ran.split(" in ")[0], lines[-1]))
+        section_tamper(work)
+    print("SUMMARY: %d comparisons differ with no corpus change to explain them; %d disagreements explained by the corpus (SKEW-ADDED, SKEW-MOVED); %d known and explained" % (
+        len(failures), len(skewed), len(noted)))
+    sys.exit(1 if failures else 0)
+
+
 def main():
     root = Path(sys.argv[1]).resolve()
     version = importlib.metadata.version("agent-evidence-vectors")
     print("reader agent-evidence-vectors", version, "| project commit expected", PINNED)
-    if version != "0.36.3":
-        print("note: the project's CI pins 0.36.3; this run uses", version)
     verifier = find(root, "gilda_verify_independent.py")
+    if version != "0.36.3":
+        main_current(version, verifier)
     gilda_dir = verifier.parent
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)

@@ -362,6 +362,65 @@ jobs:
           test "$(cat ../dps-scitt-decision-layer/interop/aqta/approval-record/DPS_STANDARD_COMMIT)" = "$DPS_STANDARD_COMMIT"
       - name: Replay and compare with the recorded run
         run: python -I adapters/lemonnier_own_records_adapter.py ../dps-scitt-decision-layer ../dps-standard | diff adapters/lemonnier-own-records-run.txt -
+  # Replays the audit-record and approval-binding cells of row 4 on the corpora of the pinned reader (0.39.0): the
+  # project's verifiers, run fresh from copies with python -I, beside our reader. Every disagreement must be a member
+  # or case added after the project's report, or one whose expectation moved since; anything else exits 1. The run
+  # must equal the recorded one. The cells at the 0.36.3 corpus the project pins cannot run here: a workflow may
+  # install the matrix reader only (build_matrix.py reader_problems), so they replay by hand from matrix.json.
+  lemonnier-corpora:
+    runs-on: ubuntu-latest
+    env:
+      LEMONNIER_COMMIT: 00d748a63d96b13905dafb4100fb694c0715469f
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install --require-hashes -r requirements.txt
+      - name: Fetch the pinned project
+        run: |
+          git clone -q https://github.com/Laurent-Lemonnier/dps-scitt-decision-layer ../dps-scitt-decision-layer
+          git -C ../dps-scitt-decision-layer checkout -q "$LEMONNIER_COMMIT"
+      - name: Replay and compare with the recorded run
+        run: python -I adapters/lemonnier_adapter.py ../dps-scitt-decision-layer | diff adapters/lemonnier-run-0.39.0.txt -
+      - name: A difference no corpus change explains turns the exit code
+        run: |
+          cp -r ../dps-scitt-decision-layer ../dps-scitt-decision-layer-edited
+          python3 -I -c '
+          import json, sys
+          p = sys.argv[1]
+          d = json.load(open(p))
+          row = next(r for r in d["rows"] if r["draftId"] == "A1")
+          row["got"], row["codes"] = "malformed", ["signature-invalid"]
+          json.dump(d, open(p, "w"))
+          ' ../dps-scitt-decision-layer-edited/interop/gilda/judge-20261108-0.36.3.json
+          rc=0
+          python -I adapters/lemonnier_adapter.py ../dps-scitt-decision-layer-edited > "$RUNNER_TEMP/edited.txt" || rc=$?
+          test "$rc" = 1
+          grep -q '^DIFFERS     A1 accept' "$RUNNER_TEMP/edited.txt"
+  # Replays the audit-record mapping of row 8 on the corpus of the pinned reader: both WEXP appraisers at their pinned
+  # commits, in separate interpreters, on every member the mapping reaches; the run must equal the recorded one.
+  wexp-aar:
+    runs-on: ubuntu-latest
+    env:
+      WEXP_REF_COMMIT: c7dfce98cb265a883b38c7f99b9721e1b5de6d07
+      WEXP_CHECK_COMMIT: 4cc2e63172d49022333a9fc935812ad667a7cd9d
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install --require-hashes -r requirements.txt
+      - name: Fetch the pinned appraisers
+        run: |
+          git clone -q https://github.com/WEXP-dev/wexp-ref ../wexp-ref
+          git -C ../wexp-ref checkout -q "$WEXP_REF_COMMIT"
+          git clone -q https://github.com/WEXP-dev/wexp-check ../wexp-check
+          git -C ../wexp-check checkout -q "$WEXP_CHECK_COMMIT"
+      - name: Replay and compare with the recorded run
+        run: |
+          CORPUS="$(python -c 'import os, agent_evidence_vectors as a; print(os.path.join(os.path.dirname(a.__file__), "corpora", "vectors-agent-audit-record"))')"
+          python -I adapters/wexp_aar_adapter.py ../wexp-ref ../wexp-check "$CORPUS" | diff adapters/wexp-aar-run-0.39.0.txt -
   # Replays the Proofable authority-at-dispatch packet (row 25): the packet's own offline verifier on its 15
   # envelopes and one tampered copy per envelope, then the pinned reader of the contract on its 8 case records.
   proofable:
