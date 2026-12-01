@@ -1,6 +1,6 @@
 """Cell for project 25: the pinned authority-at-dispatch reader on the 8 case records of the Proofable packet.
 
-usage (python -I, in an environment with agent-evidence-vectors==0.36.3):
+usage (python -I, in an environment with agent-evidence-vectors==0.39.0):
   git clone https://github.com/proofable/docs ../proofable-docs
   git -C ../proofable-docs checkout 513cd308c9f943e5cb4b096912806ad6fa3146e8
   python -I adapters/proofable_reader_cell.py ../proofable-docs

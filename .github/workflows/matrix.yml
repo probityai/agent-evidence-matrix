@@ -143,7 +143,7 @@ jobs:
         run: |
           git clone -q https://github.com/tyche-institute/eatf-verifier ../eatf
           git -C ../eatf checkout -q "$EATF_COMMIT"
-          pip install ../eatf/lib-python agent-evidence-vectors==0.36.3
+          pip install ../eatf/lib-python agent-evidence-vectors==0.39.0
       - name: Corpus run equals the recorded run
         run: |
           set +e
