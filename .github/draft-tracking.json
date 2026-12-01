@@ -53,6 +53,16 @@
       "slug": "draft-sokolov-rats-aep-composition",
       "known_rev": "06",
       "why": "row 18 (AEP over RATS) reads the composition against this revision"
+    },
+    {
+      "slug": "draft-gilda-audit-agent-audit-record",
+      "known_rev": "03",
+      "why": "row 28 (clean-room verifiers) reads the audit-record verifier against this revision"
+    },
+    {
+      "slug": "draft-gilda-audit-restoration-evidence",
+      "known_rev": "00",
+      "why": "row 28 (clean-room verifiers) reads the restoration-evidence verifier against this revision"
     }
   ],
   "unwatched_sha256": [
