@@ -1,4 +1,4 @@
-# tyche-institute/eatf-verifier v0.7.4 (fade5e0ac1223b7ff13339b7c9bcf973b699f9a7), lib-python eatf_verifier.canonical.jcs, through adapters/eatf_jcs_cli.py; corpus vectors-a2a-jcs-v01 from agent-evidence-vectors 0.36.3, target rfc8785
+# tyche-institute/eatf-verifier v0.7.4 (fade5e0ac1223b7ff13339b7c9bcf973b699f9a7), lib-python eatf_verifier.canonical.jcs, through adapters/eatf_jcs_cli.py; corpus vectors-a2a-jcs-v01 from agent-evidence-vectors 0.39.0, target rfc8785
 FAIL A5-002: refused: refused on input that has a canonical form (exit 1)
 FAIL A5-012: refused: refused on input that has a canonical form (exit 1)
 a2a-agent-card-canonicalization-conformance target rfc8785: executed 53 of 53, 51 pass

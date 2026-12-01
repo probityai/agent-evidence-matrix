@@ -1,9 +1,11 @@
 """Replay the interop checks of dps-scitt-decision-layer (audit record 217, approval binding 37) two ways.
 
-usage (matrix venv with agent-evidence-vectors 0.36.3, the CI pin in the project's requirements-gilda.txt):
+usage (a venv of its own with agent-evidence-vectors==0.36.3, the CI pin in the project's requirements-gilda.txt, and
+cryptography==50.0.2 for their verifier; the matrix reader is newer and its corpora differ):
   git clone https://github.com/Laurent-Lemonnier/dps-scitt-decision-layer ../dps-scitt-decision-layer
   git -C ../dps-scitt-decision-layer checkout 00d748a63d96b13905dafb4100fb694c0715469f
-  venv/bin/python -I adapters/lemonnier_adapter.py ../dps-scitt-decision-layer
+  python -m venv venv-0.36.3 && venv-0.36.3/bin/python -m pip install agent-evidence-vectors==0.36.3 cryptography==50.0.2
+  venv-0.36.3/bin/python -I adapters/lemonnier_adapter.py ../dps-scitt-decision-layer
 
 The record bytes are the members of the corpora vectors-agent-audit-record and vectors-approval-binding as shipped in
 agent-evidence-vectors 0.36.3 (their corpusDigest values equal the ones the project's reports name). The project's
