@@ -1,7 +1,7 @@
 {
   "reader": {
-    "agent-evidence-vectors": "0.36.3",
-    "agent-evidence-verify": "0.7.0"
+    "agent-evidence-vectors": "0.39.0",
+    "agent-evidence-verify": "0.10.0"
   },
   "verdicts": [
     "agrees",
@@ -184,7 +184,7 @@
           "evidence": "adapters/aep_seal_timestamps-run.txt (adapters/aep_seal_timestamps.py)"
         },
         {
-          "cell": "IETF 127 cell 1, JSON side: payload/payload.jcs through the shared reader agent-evidence-verify 0.7.0, claim jcs_canonical/v1, target rfc8785",
+          "cell": "IETF 127 cell 1, JSON side: payload/payload.jcs through the shared reader agent-evidence-verify 0.10.0, claim jcs_canonical/v1, target rfc8785",
           "source": "their records",
           "verdict": "agrees",
           "detail": "1 of 1 supported (canonical_bytes_match): the 312 bytes are the RFC 8785 form of the payload. This reads the encoded payload only; the 12 COSE_Sign1 vectors of the cell are the next cell.",
@@ -307,14 +307,14 @@
           "cell": "audit-record reader (ours, agent-evidence-vectors 0.36.3) on the 217 members their CI pins, against their per-member verdicts",
           "source": "our adapter",
           "verdict": "agrees",
-          "detail": "217 of 217 on verdict, and 217 of 217 against the corpus MANIFEST (ours) and against the MANIFEST as their own report scores it. Full per-member surface (verdict, refusal codes, derived tier, set note, dating note and datedAt) ours = theirs on 216 of 217. The one case that differs is X17 (a set bundle with no records member): ours reads set-unreadable as the MANIFEST expects; their verifier falls through to the single-envelope path, answers envelope-unreadable and returns no set result; verdict malformed on both sides. The record bytes are the members of our own corpus as their CI pins it (corpusDigest eee834bd... equals the one their report names), so agreement of our reader with the MANIFEST is by construction; the independent signal is their verifier, written from the draft text without our code, agreeing with it. Second angle: one signed byte of A1 changed in a copy flips valid to malformed (signature-invalid) in our reader and in their verifier.",
+          "detail": "217 of 217 on verdict, and 217 of 217 against the corpus MANIFEST (ours) and against the MANIFEST as their own report scores it. Full per-member surface (verdict, refusal codes, derived tier, set note, dating note and datedAt) ours = theirs on 216 of 217. The one case that differs is X17 (a set bundle with no records member): ours reads set-unreadable as the MANIFEST expects; their verifier falls through to the single-envelope path, answers envelope-unreadable and returns no set result; verdict malformed on both sides. The record bytes are the members of our own corpus as their CI pins it (corpusDigest eee834bd... equals the one their report names), so agreement of our reader with the MANIFEST is by construction; the independent signal is their verifier, written from the draft text without our code, agreeing with it. Second angle: one signed byte of A1 changed in a copy flips valid to malformed (signature-invalid) in our reader and in their verifier. The corpus is the 0.36.3 one their CI pins, in its own environment: the matrix reader's 0.39.0 ships 259 members, of which their report covers 217, and reads FR2 and PS1b differently from their report; that run is adapters/lemonnier-run-0.39.0.txt (not scored).",
           "evidence": "adapters/lemonnier-run.txt (adapters/lemonnier_adapter.py)"
         },
         {
           "cell": "approval-binding reader (ours, agent-evidence-vectors 0.36.3) on the 37 cases their CI pins, against their per-case verdicts",
           "source": "our adapter",
           "verdict": "agrees",
-          "detail": "37 of 37: decision and reason equal in our reader, their per-case report and the corpus MANIFEST on every case (8 allow, 29 deny). The case bytes are our published corpus (corpusDigest f6f0fb39... equals the one their report names), so the independent signal is their verifier, written from the corpus README's checks. Second angle: one payload byte of allow-bound changed in a copy flips allow/bound to deny/payload_mismatch in our reader and in their verifier.",
+          "detail": "37 of 37: decision and reason equal in our reader, their per-case report and the corpus MANIFEST on every case (8 allow, 29 deny). The case bytes are our published corpus (corpusDigest f6f0fb39... equals the one their report names), so the independent signal is their verifier, written from the corpus README's checks. Second angle: one payload byte of allow-bound changed in a copy flips allow/bound to deny/payload_mismatch in our reader and in their verifier. The corpus is the 0.36.3 one their CI pins, in its own environment: the matrix reader's 0.39.0 ships 47 cases, of which their report covers 37; that run is adapters/lemonnier-run-0.39.0.txt (not scored).",
           "evidence": "adapters/lemonnier-run.txt (adapters/lemonnier_adapter.py)"
         },
         {
@@ -360,7 +360,7 @@
           "evidence": "adapters/lemonnier-own-records-run.txt (adapters/lemonnier_own_records_adapter.py), section H"
         },
         {
-          "cell": "decision-record reader (ours, agent-evidence-verify 0.7.0) on the 131 published binding cases of DPS action-binding 0.3.0, against their expected values",
+          "cell": "decision-record reader (ours, agent-evidence-verify 0.10.0) on the 131 published binding cases of DPS action-binding 0.3.0, against their expected values",
           "source": "their records",
           "verdict": "agrees",
           "detail": "131 of 131: every binding dimension (specification digests and statements, record statements, action binding, stage order, recheck, observed results, rationale provenance), the execution state and the carried observed, executed, reviews and standing-approval lists equal each case's expected values, with each case's published patch applied to the published attachments. The reader was written from the extension's text and schemas, not its reference check. The published signed attachments A0 and B0 verify under the published trust policy on the stated time, and one changed byte of each fails the seal. Timestamps beside an attachment are reported not_supported by this reader, so no time_assurance cell is claimed. Second angle: with --mutation L01 the first stage of L01 names a specification the attachment does not carry, and L01 reads differs (action_binding failed), 130 of 131.",
@@ -370,7 +370,7 @@
           "cell": "Agent Action Capsule and passkey-signed approval records, and the refund chain across four drafts: our reader",
           "source": "none",
           "verdict": "unsupported",
-          "detail": "The project's capsule, WebAuthn approval and one-chain records are formats of other drafts that agent-evidence-vectors 0.36.3 and agent-evidence-verify 0.7.0 have no reader for (the DPS action-binding attachment now has one: the cell before this); the shipped corpora cover the audit record and approval binding only. Not attempted, so no verdict on their 8/8, 10-join or 22/22 figures. The aac cases are in aac/cases of the upstream repository at the pinned commit.",
+          "detail": "The project's capsule, WebAuthn approval and one-chain records are formats of other drafts that agent-evidence-vectors 0.39.0 and agent-evidence-verify 0.10.0 have no reader for (the DPS action-binding attachment now has one: the cell before this); the shipped corpora cover the audit record and approval binding only. Not attempted, so no verdict on their 8/8, 10-join or 22/22 figures. The aac cases are in aac/cases of the upstream repository at the pinned commit.",
           "evidence": "upstream interop/README.md and interop/aac/README.md at the pinned commit; no adapter"
         }
       ],
@@ -392,7 +392,7 @@
           }
         ]
       },
-      "replay": "git clone https://github.com/Laurent-Lemonnier/dps-scitt-decision-layer ../dps-scitt-decision-layer && git -C ../dps-scitt-decision-layer checkout 00d748a63d96b13905dafb4100fb694c0715469f && venv/bin/python -I adapters/lemonnier_adapter.py ../dps-scitt-decision-layer\n# cells on the project's own records (refund chain, passkey approval, second log, signed-size receipt), at project commit 615c0e07039fab5503feed330bf3ff4f1f5ef68e:\ngit -C ../dps-scitt-decision-layer checkout 615c0e07039fab5503feed330bf3ff4f1f5ef68e && git clone https://github.com/decision-provenance-standard/standard ../dps-standard && git -C ../dps-standard checkout 007f8c99ec910564bac1c508b76c8ce8391fa11e && venv/bin/python -m pip install cbor2 cryptography jsonschema asn1crypto==1.5.1 && venv/bin/python -I adapters/lemonnier_own_records_adapter.py ../dps-scitt-decision-layer ../dps-standard\n# the decision-record reader cell, on the published action-binding cases at standard commit 729cdfcbbd98:\ngit -C ../dps-standard fetch origin 729cdfcbbd9802182769dc19dacecb0a905dcc45 && git -C ../dps-standard checkout 729cdfcbbd9802182769dc19dacecb0a905dcc45 && venv/bin/python -m pip install agent-evidence-verify==0.7.0 && venv/bin/python -I adapters/decision_record_reader.py ../dps-standard | diff adapters/decision-record-reader-run.txt -",
+      "replay": "git clone https://github.com/Laurent-Lemonnier/dps-scitt-decision-layer ../dps-scitt-decision-layer && git -C ../dps-scitt-decision-layer checkout 00d748a63d96b13905dafb4100fb694c0715469f && python -m venv venv-0.36.3 && venv-0.36.3/bin/python -m pip install agent-evidence-vectors==0.36.3 cryptography==50.0.2 && venv-0.36.3/bin/python -I adapters/lemonnier_adapter.py ../dps-scitt-decision-layer\n# cells on the project's own records (refund chain, passkey approval, second log, signed-size receipt), at project commit 615c0e07039fab5503feed330bf3ff4f1f5ef68e:\ngit -C ../dps-scitt-decision-layer checkout 615c0e07039fab5503feed330bf3ff4f1f5ef68e && git clone https://github.com/decision-provenance-standard/standard ../dps-standard && git -C ../dps-standard checkout 007f8c99ec910564bac1c508b76c8ce8391fa11e && venv/bin/python -m pip install cbor2 cryptography jsonschema asn1crypto==1.5.1 && venv/bin/python -I adapters/lemonnier_own_records_adapter.py ../dps-scitt-decision-layer ../dps-standard\n# the decision-record reader cell, on the published action-binding cases at standard commit 729cdfcbbd98:\ngit -C ../dps-standard fetch origin 729cdfcbbd9802182769dc19dacecb0a905dcc45 && git -C ../dps-standard checkout 729cdfcbbd9802182769dc19dacecb0a905dcc45 && venv/bin/python -m pip install agent-evidence-verify==0.10.0 && venv/bin/python -I adapters/decision_record_reader.py ../dps-standard | diff adapters/decision-record-reader-run.txt -",
       "independence": "co-author"
     },
     {
@@ -581,9 +581,9 @@
             "sha": "4cc2e63172d49022333a9fc935812ad667a7cd9d"
           }
         ],
-        "note": "corpus: agent-evidence-vectors==0.36.3"
+        "note": "corpus: agent-evidence-vectors==0.36.3, in its own environment (the matrix reader's 0.39.0 corpus holds 202 members where this holds 169, and reads FR2 differently)"
       },
-      "replay": "git clone https://github.com/WEXP-dev/wexp-ref /tmp/wexp-ref && git -C /tmp/wexp-ref checkout c7dfce98cb265a883b38c7f99b9721e1b5de6d07 && git clone https://github.com/WEXP-dev/wexp-check /tmp/wexp-check && git -C /tmp/wexp-check checkout 4cc2e63172d49022333a9fc935812ad667a7cd9d && python -I adapters/wexp_aar_adapter.py /tmp/wexp-ref /tmp/wexp-check \"$(python -c 'import os,agent_evidence_vectors as a;print(os.path.join(os.path.dirname(a.__file__),\"corpora\",\"vectors-agent-audit-record\"))')\"",
+      "replay": "git clone https://github.com/WEXP-dev/wexp-ref /tmp/wexp-ref && git -C /tmp/wexp-ref checkout c7dfce98cb265a883b38c7f99b9721e1b5de6d07 && git clone https://github.com/WEXP-dev/wexp-check /tmp/wexp-check && git -C /tmp/wexp-check checkout 4cc2e63172d49022333a9fc935812ad667a7cd9d && python -m venv venv-0.36.3 && venv-0.36.3/bin/python -m pip install agent-evidence-vectors==0.36.3 && venv-0.36.3/bin/python -I adapters/wexp_aar_adapter.py /tmp/wexp-ref /tmp/wexp-check \"$(venv-0.36.3/bin/python -c 'import os,agent_evidence_vectors as a;print(os.path.join(os.path.dirname(a.__file__),\"corpora\",\"vectors-agent-audit-record\"))')\"",
       "independence": "non-author"
     },
     {
@@ -1153,7 +1153,7 @@
           "evidence": "adapters/proofbundle-theirs-conformance-run.txt (their conformance/run_conformance.py at the pinned commit)"
         },
         {
-          "cell": "every *.jcs record (16: content-root statements, evidence and decision bodies, decision receipts and evaluation results) through the shared reader agent-evidence-verify 0.7.0, claim jcs_canonical/v1, target rfc8785",
+          "cell": "every *.jcs record (16: content-root statements, evidence and decision bodies, decision receipts and evaluation results) through the shared reader agent-evidence-verify 0.10.0, claim jcs_canonical/v1, target rfc8785",
           "source": "their records",
           "verdict": "agrees",
           "detail": "16 of 16 supported (canonical_bytes_match): each file is the RFC 8785 form of the JSON value it encodes. CI replays the run from the pinned commit with the hash-locked reader, and a copy with two members swapped turns that one line contradicted (canonical_bytes_differ) and the exit code to 1.",
@@ -1330,7 +1330,7 @@
           "evidence": "adapters/proofable-aad-run.txt (adapters/proofable_aad_adapter.py)"
         },
         {
-          "cell": "the authority-at-dispatch/v1 reader of agent-evidence-vectors 0.36.3 (the reader of the corpus vectors-authority-at-dispatch) on the 8 case records of trace.jsonl, which name that contract",
+          "cell": "the authority-at-dispatch/v1 reader of agent-evidence-vectors 0.39.0 (the reader of the corpus vectors-authority-at-dispatch) on the 8 case records of trace.jsonl, which name that contract",
           "source": "our adapter",
           "verdict": "unsupported",
           "profile": "authority-at-dispatch/v1 record shape: decisionTime, approvedAction, dispatch (with the dispatched bytes), delegation grants with notBefore and expiresAt, authorityEvidence with observedAt",
@@ -1370,7 +1370,7 @@
             "sha": "13247ea551e470fb57413fdfab4f2738147613a1"
           }
         ],
-        "note": "the corpus is agent-evidence-vectors v0.36.3 (the pinned reader); node 24.19.0"
+        "note": "the corpus is agent-evidence-vectors v0.36.3, cloned at 13247ea551e4; node 24.19.0"
       },
       "replay": "git clone --filter=blob:none https://github.com/probityai/agent-evidence-vectors ../aev && git -C ../aev checkout 13247ea551e470fb57413fdfab4f2738147613a1 && git clone https://github.com/a2aproject/a2a-js ../a2a-js && git -C ../a2a-js checkout 3f5cb54fa94f81e3d1ff58f852c53fcb7135934c && node --no-warnings=ExperimentalWarning adapters/jcs_function_score.mjs --source ../a2a-js/src/signature.ts --entry jcsStringify --decl MAX_CANONICALIZATION_DEPTH --decl CanonicalizationError --decl isContainer --decl assertNestingDepth ../aev/corpora/vectors-a2a-jcs-v01",
       "independence": "non-author",
@@ -1410,7 +1410,7 @@
             "sha": "13247ea551e470fb57413fdfab4f2738147613a1"
           }
         ],
-        "note": "the corpus is agent-evidence-vectors v0.36.3 (the pinned reader); node 24.19.0"
+        "note": "the corpus is agent-evidence-vectors v0.36.3, cloned at 13247ea551e4; node 24.19.0"
       },
       "replay": "git clone --filter=blob:none https://github.com/probityai/agent-evidence-vectors ../aev && git -C ../aev checkout 13247ea551e470fb57413fdfab4f2738147613a1 && git clone --filter=blob:none https://github.com/x402-foundation/x402 ../x402 && git -C ../x402 checkout b38d3becc5a05234008506a42f62c3b2186510ce && node --no-warnings=ExperimentalWarning adapters/jcs_function_score.mjs --source ../x402/typescript/packages/extensions/src/offer-receipt/signing.ts --entry canonicalize --decl serializeValue --decl serializeNumber --decl serializeString --decl serializeArray --decl serializeObject ../aev/corpora/vectors-a2a-jcs-v01",
       "independence": "non-author",
@@ -1476,11 +1476,11 @@
         "sha": "82ff511b1b512d2421e3d3a179416b061197c462",
         "note": "The three SAMPLE-OUTPUT*.md files next to the sink's README, which it names as AID-EMIT-1's conformance vectors. The two records of SAMPLE-OUTPUT.md are signed with the published demo key, the P-256 scalar of 32 bytes 0x42."
       },
-      "replay": "git clone https://github.com/praxis-proxy/policy ../praxis-policy && git -C ../praxis-policy checkout 82ff511b1b512d2421e3d3a179416b061197c462 && venv/bin/python -m pip install agent-evidence-verify==0.7.0 && venv/bin/python -I adapters/ocsf_decision_reader.py ../praxis-policy && venv/bin/python -I adapters/ocsf_decision_reader.py --mutation ../praxis-policy  # exit 1",
+      "replay": "git clone https://github.com/praxis-proxy/policy ../praxis-policy && git -C ../praxis-policy checkout 82ff511b1b512d2421e3d3a179416b061197c462 && venv/bin/python -m pip install agent-evidence-verify==0.10.0 && venv/bin/python -I adapters/ocsf_decision_reader.py ../praxis-policy && venv/bin/python -I adapters/ocsf_decision_reader.py --mutation ../praxis-policy  # exit 1",
       "independence": "non-author",
       "cells": [
         {
-          "cell": "OCSF decision-record reader (ours, agent-evidence-verify 0.7.0) on the 11 records of the sink's three published sample outputs",
+          "cell": "OCSF decision-record reader (ours, agent-evidence-verify 0.10.0) on the 11 records of the sink's three published sample outputs",
           "source": "their records",
           "verdict": "agrees",
           "detail": "11 of 11. Both signed records of SAMPLE-OUTPUT.md read with structure, ruling, fingerprint, DSSE signature and key binding verified under the published demo key, and they form one chain (links, gaps and opening verified); the tail reads not_checked, since no record can show that later records were not deleted and the samples carry no independent head. The nine decision records of SAMPLE-OUTPUT-DECISIONS.md and SAMPLE-OUTPUT-PROVENANCE.md read with every ruling consistent (ids, captions, verdict, steps, deny_ignored flag, status code) and stream_seq 41 to 49 dense with emission_seq in order; they are unchained and unsigned, so no fingerprint or signature cell is claimed for them. The reader was written from the sink's README and the samples, not its code. Second angle: one changed byte of each signed record fails its fingerprint (2 of 2), and with --mutation an earlier duplicate disposition injected into the first signed record reads differs (structural_validity failed).",
