@@ -361,8 +361,9 @@ def test_the_pem_path_cannot_leave_the_records_directory(tmp_path, monkeypatch, 
     named = str(outside) if where == "absolute" else "records/elsewhere.pem"
     (tmp_path / "records").mkdir(exist_ok=True)
     (tmp_path / "records/elsewhere.pem").write_bytes(pem)
-    path = _pin_tree(tmp_path, pem, pem=named, pem_git_blob=sig.git_blob_id(pem),
+    path = _pin_tree(tmp_path, pem, pem_git_blob=sig.git_blob_id(pem),
                      public_key_raw=key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex())
+    _edit_json(path, lambda pin: pin.update(pem=named))
     monkeypatch.setattr(sig, "PIN", path)
     p, _, payload, _ = parts()
     rc, out, err = check(tmp_path, sign1(p, payload, key), capsys)
