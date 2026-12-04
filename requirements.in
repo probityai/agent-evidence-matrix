@@ -1,3 +1,4 @@
 agent-evidence-vectors==0.39.0
 agent-evidence-verify==0.10.0
+cbor2==5.8.0
 rfc8785==0.1.4
