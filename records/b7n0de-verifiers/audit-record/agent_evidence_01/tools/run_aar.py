@@ -2,7 +2,8 @@
 # Licensed under the Apache License, Version 2.0; see LICENSE.
 """Runs every vector of corpora/vectors-agent-audit-record through aar_verifier.
 
-Usage: python -I run_aar.py <tools_dir> <corpus_dir> <result_dir>
+Usage: python -I run_aar.py <tools_dir> <corpus_dir> <result_dir> [minus04]
+The optional fourth argument switches on the profile minus04 (VORLÄUFIG, see RULES_MINUS04.md).
 From MANIFEST.json it reads only the file list, the expected results, the pinned keys (keys) and the
 anchor trust (anchorTrust). No semantics are taken from code of the corpus.
 """
@@ -35,8 +36,12 @@ def clean(o):
     return {k: v for k, v in o.items() if not k.startswith("_")}
 
 
-def run(tools_dir, kdir, odir):
+def run(tools_dir, kdir, odir, profile=None):
     A = load_verifier(tools_dir)
+    if profile == "minus04":  # VORLÄUFIG: the rules of the -04 rule list, see RULES_MINUS04.md
+        A.MINUS04 = True
+    elif profile is not None:
+        raise ValueError("unknown profile %r" % (profile,))
     man = A.read_json(open(os.path.join(kdir, "MANIFEST.json"), "rb").read())
     OBS = man["keys"]["observer"]
     PINNED = {OBS["keyid"]: Ed25519PublicKey.from_public_bytes(bytes.fromhex(OBS["publicKey"]))}
@@ -157,4 +162,4 @@ def by_revision(A, man, odir):
 
 
 if __name__ == "__main__":
-    run(*sys.argv[1:4])
+    run(*sys.argv[1:5])

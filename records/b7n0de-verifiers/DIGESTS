@@ -1,6 +1,8 @@
-# Retained copy of Konrad Gruszka's (b7n0de) two verifiers and his published results, received by email on 15 Nov 2026
-# (Gmail message 1a1e1a6452f0f726) with his written permission to use the results in the matrix; the code is Apache-2.0
-# (LICENSE in this directory). The source exists only as that archive, so it is kept here; this directory is the extracted
-# archive unchanged, plus results-20261115/ (the results package, extracted unchanged).
-a81ab5af84a8da9cce6f64b65a911a83cc3a09973bb34bfce08da79f65cbd8fa  b7n0de-verifier-source-20261115.tar.gz
-0d6abe0e54f6b7119ef1f6fae9c6c21508714039156d4e5ee2d3c571525f464e  b7n0de-verifier-results-20261115.tar.gz
+# Retained copy of Konrad Gruszka's (b7n0de) two verifiers at agent-evidence-vectors v0.38.0, received by email on
+# 23 Nov 2026 (Gmail message 1a207ce0e357110b) with his permission to use the results in the matrix; the code is
+# Apache-2.0 (LICENSE in this directory). The source exists only as that archive, so it is kept here: this directory is
+# the extracted source archive unchanged, plus results-20261122/ with the README and LICENSE of the results package.
+# The two result folders of the results package are byte-equal to results/ and results-minus04/ under
+# audit-record/agent_evidence_01/ (diff -r, 3 Dec 2026), so they are not kept twice.
+dcf3ee903dcb17bc867241282bde56a11beca888ff7c69a5bd1fe43acd27d31c  b7n0de-verifier-source-20261122.zip
+0f1c0892fc02f3e18bdb1ef2c2918febe88f151b48dadc8c508f00f4571bb549  b7n0de-verifier-results-20261122.zip

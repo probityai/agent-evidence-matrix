@@ -1,0 +1,28 @@
+{
+ "draftId": "DS6",
+ "draftRevision": "draft-gilda-audit-agent-audit-record-04",
+ "draftSection": null,
+ "expected": {
+  "codes": [
+   "data-subject-malformed"
+  ],
+  "verdict": "malformed"
+ },
+ "file": "statements/v6b83c9a51a68e9d6.json",
+ "kind": "reject",
+ "match": true,
+ "own": {
+  "failure": {
+   "code": "data-subject-malformed",
+   "section": "5.2.2",
+   "text": "a reference, the scheme, the relation or a list is ill-formed"
+  },
+  "payloadSha256": "b3a991d47308ed04352c52dc27f9557aadef913931ccf69e1145b30b4f7e10fc",
+  "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/agent-audit-record",
+  "signedBy": [
+   "292f087bf72c85a72cdea8483084d18d"
+  ],
+  "verdict": "malformed"
+ },
+ "subMatch": {}
+}

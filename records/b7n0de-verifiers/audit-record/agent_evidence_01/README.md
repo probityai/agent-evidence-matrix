@@ -8,18 +8,18 @@ This directory holds two verifiers written from the text of two Internet-Drafts 
 
 | Data type | Draft | Corpus at the pinned commit | Verdict equal |
 |---|---|---|---|
-| agent-audit-record | revision 03 of the agent audit record draft | corpora/vectors-agent-audit-record, 225 vectors | 187 of 225 |
+| agent-audit-record | revision 03 of the agent audit record draft | corpora/vectors-agent-audit-record, 235 vectors | 197 of 235 |
 | restoration evidence | revision 00 of the restoration evidence draft | corpora/vectors-restart-records, 57 vectors | 57 of 57 |
 
-The vectors are those of https://github.com/probityai/agent-evidence-vectors at commit `250de75575a945d00211415d7af41894d15427fa` (`git describe --tags` gives `v0.36.3-201-g250de755`). The drafts are the plain-text renderings of revision -03 and revision -00 from the IETF archive. `pins.json` names both drafts with their IETF archive addresses and SHA-256, and the vector commit with the SHA-256 of each of the 304 `.json` files under the two corpora.
+The vectors are those of https://github.com/probityai/agent-evidence-vectors at commit `33398917a91d1057765a3a970203f24f0d0def48`, the commit of tag `v0.38.0`. The drafts are the plain-text renderings of revision -03 and revision -00 from the IETF archive. `pins.json` names both drafts with their IETF archive addresses and SHA-256, and the vector commit with the SHA-256 of each of the 314 `.json` files under the two corpora.
 
 Neither the drafts nor the vectors are stored here. The runner clones the vector repository bare, without a working tree, reads only the pinned files as blobs of the pinned commit and refuses any file whose bytes differ from its pin. The results carry values from the manifests of the vectors, such as the expected verdicts and codes. `NOTICE.md` names those files and where the values come from, and `LICENSE.agent-evidence-vectors` is the LICENSE of the vector repository at the pinned commit, unchanged.
 
 ## Result
 
-- agent-audit-record after -03. The verdict equals the manifest verdict for 187 of 225 vectors and differs for 38. Where the manifest states them and the verdict is valid, the secondary results agree as well. derivedTier 76 of 76, withinLimit 7 of 7, and for the 22 retained records the entry state, datedAt and the delegation root 22 of 22 each, the receipt statement 3 of 3. The set verdict agrees for 17 of 28 sets. Of the 11 others, ten belong to the groups below; CS32 is discussed separately. All rows of Appendix B of -03 that are present in the corpus agree.
+- agent-audit-record after -03. The verdict equals the manifest verdict for 197 of 235 vectors and differs for 38. Where the manifest states them and the verdict is valid, the secondary results agree as well. derivedTier 83 of 83, withinLimit 7 of 7, and for the 28 retained records the entry state, datedAt and the delegation root 28 of 28 each, the receipt statement 7 of 7. The set verdict agrees for 17 of 28 sets. Of the 11 others, ten belong to the groups below; CS32 is discussed separately. All rows of Appendix B of -03 that are present in the corpus agree.
 - restoration evidence after -00. The verdict equals the manifest verdict for 57 of 57 vectors, and so does the first reason code. Of the 57, 49 are single records and 8 are bundles, 15 accept and 42 reject.
-- Planted faults. 5620 cases at the 76 agent-audit-record vectors and the 15 restoration-evidence vectors that both the manifest and the verifier hold valid, and all 5620 came out as expected. The counts per fault kind are in `results/planted_faults_summary.json`.
+- Planted faults. 6099 cases at the 83 agent-audit-record vectors and the 15 restoration-evidence vectors that both the manifest and the verifier hold valid, and all 6099 came out as expected. The counts per fault kind are in `results/planted_faults_summary.json`.
 
 The 38 differing agent-audit-record verdicts fall into five groups. Each row gives the sentence of -03 the verifier follows.
 
@@ -31,22 +31,23 @@ The 38 differing agent-audit-record verdicts fall into five groups. Each row giv
 | predicate member `dataSubject` | DS4 to DS10 | malformed | valid | The same sentence of Section 4. |
 | a fourth member in a `held` entry | X6 | malformed | valid | Section 5.9, "held, an array with one entry for each unsettled earlier permit, each carrying that permit's operationKey, requestDigest and amount". Unlike consumption itself, this sentence has no "and no other". |
 
-The vectors of the first group name draftRevision -01, four of the second group name -01 and seven name -04, and all vectors of the third and fourth group name -04. X6 names Section 5.9 and no revision. PR1 to PR3 and DS1 to DS3 are valid on both sides. Each vector's file in `results/agent_audit_record/` holds the expected result, the verifier's result, its first failure code with the section, and the comparison. For the two vectors of kind indeterminate, N2 and PS1b, it holds the verdict of each reading the manifest lists and whether the verifier's verdict is among them, not the rationale text of the readings.
+At the pinned commit all 38 vectors of the five groups name draftRevision -04, X6 with Section 5.9. PR1 to PR3 and DS1 to DS3 are valid on both sides. Each vector's file in `results/agent_audit_record/` holds the expected result, the verifier's result, its first failure code with the section, and the comparison. For the two vectors of kind indeterminate, N2 and PS1b, it holds the verdict of each reading the manifest lists and whether the verifier's verdict is among them, not the rationale text of the readings.
 
 One set verdict differs while the record verdicts agree. CS32 expects the set to be malformed, a retry as a new operation under another limitDigest. Section 5.9 says "The key is scoped by limitDigest." and "a retaining party that holds the records under one limitDigest runs them". The two records of CS32 carry different limitDigest values, so under -03 no set check runs between them.
 
 ## Which revision the vectors name
 
-The manifest of the agent-audit-record corpus names revision 00 of the agent audit record draft as its base, and single vectors carry draftRevision. The verifier follows -03 throughout. `results/agent_audit_record/_by_revision.json` holds the assignment per vector.
+The manifest of the agent-audit-record corpus names revision 04 of the agent audit record draft in its field `draft` (line 102 of `MANIFEST.json` at the pinned commit) and lists revisions -00 to -04 under `publishedRevisions` (lines 122 to 148), each with the SHA-256 of its text. Its note says that every member is published or proposed, and `textCounts` (lines 151 to 154) gives 235 published and 0 proposed. Every vector carries draftRevision. The verifier follows -03 throughout. `results/agent_audit_record/_by_revision.json` holds the assignment per vector.
 
 | Revision the vector names | Vectors | Verdict equal | Different |
 |---|---|---|---|
-| -00 (no draftRevision) | 125 | 124 | 1 (X6) |
-| -01 | 58 | 43 | 15 (supersedes 11, asset 4) |
-| -03 | 4 | 4 | 0 |
-| -04 | 38 | 16 | 22 (principal 8, dataSubject 7, asset 7) |
+| -00 | 113 | 113 | 0 |
+| -01 | 30 | 30 | 0 |
+| -02 | 8 | 8 | 0 |
+| -03 | 16 | 16 | 0 |
+| -04 | 68 | 30 | 38 (supersedes 11, asset 11, principal 8, dataSubject 7, X6) |
 
-This run used revision -03. Revision -04 was not read. Four vectors cite sections that -03 does not have, X4 and X5 cite 4.8 and X17 and X18 cite 4.9, and all four agree because -03 carries the same behaviour in Sections 4 and 5.1. Section 10 of -03 describes release v0.28.0 with 141 vectors. The pinned commit carries 225. Vector R17 of Appendix B of -03 is not in the corpus.
+The -03 verifier reaches the manifest verdict on all 167 vectors that name revision -00 to -03. Every vector it differs on names -04. On 19 November 2026, at commit `250de75575a945d00211415d7af41894d15427fa`, the manifest named -00 as its base and 125 vectors carried no draftRevision; between that commit and the pinned one, 156 vectors changed only their draftRevision, and one, FR9, the text of its row. No expected result changed. This run used revision -03 for this verifier; revision -04 is the source of the profile minus04 below. Four vectors cite sections that -03 does not have, X4 and X5 cite 4.8 and X17 and X18 cite 4.9, and all four agree because -03 carries the same behaviour in Sections 4 and 5.1. Section 10 of -03 describes release v0.28.0 with 141 vectors. The pinned commit carries 235. Vectors R17 and R18 of Appendix B of -03 are not in the corpus.
 
 For restoration evidence the vectors name no draft revision. The manifest names the profile restoration-evidence/v1, and the verifier follows -00. Its corpusDigest and registryDigest appear verbatim in -00 (Sections 10 and 4.3). Neither digest was recomputed in this run.
 
@@ -64,22 +65,22 @@ Both serialize numbers in the ECMAScript form RFC 8785 prescribes, and agree wit
 
 ## Planted faults
 
-Each fault is applied to a vector that the manifest and the verifier both hold valid. For faults behind the signature, the runner re-signs the changed statement with a throwaway Ed25519 key that exists only in memory during the run, and pins only that key. One control re-signs the unchanged statement; another re-encodes the payload with other whitespace. Together they stayed valid in all 152 agent-audit-record cases. The signature covers the RFC 8785 bytes of the parsed statement (Section 4.6 of -03).
+Each fault is applied to a vector that the manifest and the verifier both hold valid. For faults behind the signature, the runner re-signs the changed statement with a throwaway Ed25519 key that exists only in memory during the run, and pins only that key. One control re-signs the unchanged statement; another re-encodes the payload with other whitespace. Together they stayed valid in all 166 agent-audit-record cases. The signature covers the RFC 8785 bytes of the parsed statement (Section 4.6 of -03).
 
 | Data type | Fault kind | Cases | As expected |
 |---|---|---|---|
-| agent-audit-record | signature byte flipped | 76 | 76 |
-| agent-audit-record | signed field changed, signature kept | 228 | 228 |
-| agent-audit-record | another pinned key (foreign, agent key, none) | 228 | 228 |
-| agent-audit-record | required member removed, re-signed | 1976 | 1976 |
-| agent-audit-record | reference broken, re-signed, plus envelope digest and anchor proof | 457 | 457 |
-| agent-audit-record | controls (re-signed, payload reformatted) | 152 | 152 |
-| agent-audit-record | not I-JSON, re-signed (number overflow and underflow, unsafe integer, unsafe integer of 4301 digits, lone surrogate in a value and in a name, noncharacter in a value and in a name, nesting past 128, duplicate member) | 760 | 760 |
-| agent-audit-record | time not an RFC 3339 date-time (out of range, no such calendar day, trailing newline, second 60 not at 23:59 UTC, second 60 on a month end without a leap second, second 60 after the expiry of the leap-second list) | 456 | 456 |
-| agent-audit-record | issuedAt half a second, one nanosecond or a fraction of 4301 nines before a sealedAt of 2016-12-31T23:59:60Z, or one nanosecond or a fraction of 4301 nines before a sealedAt of 2017-01-01T00:00:00Z | 380 | 380 |
-| agent-audit-record | every "Z" time of the predicate written as "+00:00" or as "-00:00", re-signed, verdict unchanged | 152 | 152 |
-| agent-audit-record | every "Z" time of the predicate with 4301 zeros added to its fraction, re-signed, verdict unchanged | 76 | 76 |
-| agent-audit-record | number signed in its RFC 8785 form and in another form | 152 | 152 |
+| agent-audit-record | signature byte flipped | 83 | 83 |
+| agent-audit-record | signed field changed, signature kept | 249 | 249 |
+| agent-audit-record | another pinned key (foreign, agent key, none) | 249 | 249 |
+| agent-audit-record | required member removed, re-signed | 2158 | 2158 |
+| agent-audit-record | reference broken, re-signed, plus envelope digest and anchor proof | 509 | 509 |
+| agent-audit-record | controls (re-signed, payload reformatted) | 166 | 166 |
+| agent-audit-record | not I-JSON, re-signed (number overflow and underflow, unsafe integer, unsafe integer of 4301 digits, lone surrogate in a value and in a name, noncharacter in a value and in a name, nesting past 128, duplicate member) | 830 | 830 |
+| agent-audit-record | time not an RFC 3339 date-time (out of range, no such calendar day, trailing newline, second 60 not at 23:59 UTC, second 60 on a month end without a leap second, second 60 after the expiry of the leap-second list) | 498 | 498 |
+| agent-audit-record | issuedAt half a second, one nanosecond or a fraction of 4301 nines before a sealedAt of 2016-12-31T23:59:60Z, or one nanosecond or a fraction of 4301 nines before a sealedAt of 2017-01-01T00:00:00Z | 415 | 415 |
+| agent-audit-record | every "Z" time of the predicate written as "+00:00" or as "-00:00", re-signed, verdict unchanged | 166 | 166 |
+| agent-audit-record | every "Z" time of the predicate with 4301 zeros added to its fraction, re-signed, verdict unchanged | 83 | 83 |
+| agent-audit-record | number signed in its RFC 8785 form and in another form | 166 | 166 |
 | agent-audit-record | delegation-root key set of the retained record R13 with an unused number of 4301 digits, with and without a sign, `rootDigest` and `envelopeDigest` recomputed and re-signed, the root not established; plus the unchanged key set re-signed, the root established | 3 | 3 |
 | restoration evidence | signature byte flipped, on an envelope built by the runner | 15 | 15 |
 | restoration evidence | signed field changed | 15 | 15 |
@@ -92,7 +93,7 @@ Each fault is applied to a vector that the manifest and the verifier both hold v
 | restoration evidence | every "Z" time of the predicate written as "+00:00" or as "-00:00", verdict and reason unchanged | 26 | 26 |
 | restoration evidence | number signed in its RFC 8785 form and in another form, on an envelope built by the runner | 30 | 30 |
 
-The 22 consumption vectors that the verifier refuses under the readings above are left out. The corpus of restoration evidence carries bare in-toto statements without DSSE envelopes, so the signature path of that draft is exercised only on envelopes the runner builds. The flipped anchor proof is the last byte of the last anchor proof, and the expected effect is that the dating or the entry state changes. Vectors without a valid anchor (R8) are left out of that one fault kind. The 5620 single cases are written to the working directory of a run and are not stored here.
+The 22 consumption vectors that the verifier refuses under the readings above are left out. The corpus of restoration evidence carries bare in-toto statements without DSSE envelopes, so the signature path of that draft is exercised only on envelopes the runner builds. The flipped anchor proof is the last byte of the last anchor proof, and the expected effect is that the dating or the entry state changes. Vectors without a valid anchor (R8) are left out of that one fault kind. The 6099 single cases are written to the working directory of a run and are not stored here.
 
 ## Clean room
 
@@ -101,6 +102,35 @@ The 22 consumption vectors that the verifier refuses under the readings above ar
 - From the vector repository only data was read. These were MANIFEST.json of both corpora (file lists, expected results, pinned keys, anchor trust), the vector files, the beginning of ID-MAP.json and REVISION-01-PIN.json, and LICENSE, which is included here unchanged. README.md and INDEX.md of the corpora were not read.
 - The manifest describes in text fields the leaf of the test log and the format of the anchor trust. That was read as a description of pinned material and is stated as reading L-LEAF.
 - The runner writes out only the pinned `.json` files of the two corpora as files. The rest of the repository stays in the object store of the bare clone and is never checked out.
+
+## Profile minus04, added on 19 November 2026
+
+The agent-audit-record verifier carries a second profile for the rules named for revision -04. It was
+written before -04 was published and compared with the published text on 22 November 2026. It is VORLÄUFIG
+and off by default; `RULES_MINUS04.md` lists every check, its refusal code, the file and line of the vector
+repository its content comes from and the section and line of the published -04 text, and the rules of that
+text it does not build. Under it the verdict equals the manifest verdict for 235 of 235 vectors and the set
+verdict for 28 of 28 sets at the pinned commit; every vector the manifest lists names a published revision
+from -00 to -04. The results are in `results-minus04/`. `cases_minus04.json` holds 79 cases and
+counter-cases, and `tools/minus04_cases.py` shows for each check that its counter-case changes when the check
+is left out. A full match on the corpus verdicts does not establish that the rules listed under "Not built"
+in `RULES_MINUS04.md` are implemented. X1 carries a number with a fraction; the manifest refuses it by the
+number rule of Section 4.1.1, this profile by the signature check.
+
+For this profile, beyond the files named under "Clean room", these text files of the vector repository were
+read at `48fc55989e272401f406b417497d95f4fc416bfe`: `corpora/vectors-agent-audit-record/README.md`, the four
+files `docs/proposals/audit-record-0*.md` and two lines of `corpora/vectors-agent-audit-record/INDEX.md`
+found by a search. No code of the vector repository was opened, read or run. The syntax of a CAIP-19 asset id
+was read from https://raw.githubusercontent.com/ChainAgnostic/CAIPs/main/CAIPs/caip-19.md and caip-2.md on
+2026-11-19T19:09:17Z.
+
+On 22 November 2026, for the move of the pins to tag `v0.38.0` and the comparison with -04, two more files of
+the vector repository were read at the pinned commit: `corpora/vectors-agent-audit-record/MANIFEST.json`,
+compared field by field with the manifest at `250de75575a945d00211415d7af41894d15427fa`, and
+`corpora/vectors-agent-audit-record/spec-vendored/draft-gilda-audit-agent-audit-record-04.txt`, the published
+text of -04. The IETF archive was not reachable from the machine of that run; the SHA-256 of that file equals
+the one the IETF archive served on 19 November 2026. No code of the vector repository was opened, read or
+run.
 
 ## Running it
 
@@ -113,11 +143,11 @@ venv/bin/python -I audit-record/agent_evidence_01/tools/run_all.py --work ../age
 venv/bin/python -m pytest -q audit-record/agent_evidence_01/tests
 ```
 
-The runner needs git and the Python package `cryptography` for Ed25519, and network access only when `--repository` names a remote; with a local clone it runs without network. It first checks `leap-seconds.list` against its SHA-256 in `pins.json` and in `tools/leap_seconds.py` and against its own hash line, then clones the vector repository into the working directory, checks the 304 pins, runs both verifiers and the planted faults, and compares the fresh results with `results/` byte for byte. The working directory must lie outside the repository, which for this archive is the folder two levels above this one, the root of the archive. The runner resolves its own location before it derives this folder and the repository from it, so invoking it through `/proc/self/cwd`, a symbolic link or a relative path with `..` keeps the same boundary. The working directory is compared, like every place the runner writes to, after symbolic links are resolved, so an alias such as `/proc/self/cwd` or a link into the repository is refused, and so is a symbolic link below a place the runner writes to.
+The runner needs git and the Python package `cryptography` for Ed25519, and network access only when `--repository` names a remote; with a local clone it runs without network. It first checks `leap-seconds.list` against its SHA-256 in `pins.json` and in `tools/leap_seconds.py` and against its own hash line, then clones the vector repository into the working directory, checks the 314 pins, runs both verifiers and the planted faults, and compares the fresh results with `results/` byte for byte. The working directory must lie outside the repository, which for this archive is the folder two levels above this one, the root of the archive. The runner resolves its own location before it derives this folder and the repository from it, so invoking it through `/proc/self/cwd`, a symbolic link or a relative path with `..` keeps the same boundary. The working directory is compared, like every place the runner writes to, after symbolic links are resolved, so an alias such as `/proc/self/cwd` or a link into the repository is refused, and so is a symbolic link below a place the runner writes to.
 
 | Exit | Meaning |
 |---|---|
-| 0 | every pin the runner checks holds (the 304 vector files, LICENSE and `leap-seconds.list`; the drafts are checked by hand, see below) and every result file is byte-equal to `results/` |
+| 0 | every pin the runner checks holds (the 314 vector files, LICENSE and `leap-seconds.list`; the drafts are checked by hand, see below) and every result file is byte-equal to `results/` |
 | 1 | a result file differs, is missing, is new or cannot be read in `results/` |
 | 2 | a pin does not hold (a vector file, the set of vector files, LICENSE against its pin or against `LICENSE.agent-evidence-vectors`, `leap-seconds.list` against its SHA-256 or its own hash line, `pins.json` itself), git fails, or an argument, the working directory or a place to write to is refused. `pins.json`, `leap-seconds.list` and `LICENSE.agent-evidence-vectors` fail their pin also when they are missing, cannot be read, are not a regular file or are a symbolic link, with a diagnostic that names the file |
 | 3 | the run stopped on an unexpected error of its own, with the traceback printed |
@@ -142,7 +172,7 @@ The runner needs git and the Python package `cryptography` for Ed25519, and netw
 - Anchors of kind rfc3161 are not implemented, and no vector carries one. Transparency-log anchors are checked as a hash commitment against pinned tree heads, not as a signed token.
 - validationData for the envelope is not compared with the pinned key. The verifier trusts the pinned key from the manifest only.
 - The corpusDigest of both corpora and the registryDigest were not recomputed.
-- Revision -04 of the agent-audit-record draft was not read.
+- The verifier of profile -03 follows revision -03. Revision -04 was read for the profile minus04 only, and that profile does not build every rule of it (`RULES_MINUS04.md`, "Not built").
 - The verifiers that the vector repository ships were not read, and no output of theirs went into the results here.
 - No statement about the correctness of the drafts, the vectors or any other implementation.
 

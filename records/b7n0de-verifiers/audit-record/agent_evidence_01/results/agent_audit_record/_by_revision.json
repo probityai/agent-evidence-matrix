@@ -1,20 +1,24 @@
 {
  "table": {
   "draft-gilda-audit-agent-audit-record-00": {
-   "n": 125,
-   "match": 124
+   "n": 113,
+   "match": 113
   },
   "draft-gilda-audit-agent-audit-record-01": {
-   "n": 58,
-   "match": 43
+   "n": 30,
+   "match": 30
+  },
+  "draft-gilda-audit-agent-audit-record-02": {
+   "n": 8,
+   "match": 8
   },
   "draft-gilda-audit-agent-audit-record-04": {
-   "n": 38,
-   "match": 16
+   "n": 68,
+   "match": 30
   },
   "draft-gilda-audit-agent-audit-record-03": {
-   "n": 4,
-   "match": 4
+   "n": 16,
+   "match": 16
   }
  },
  "vectors": [
@@ -859,6 +863,38 @@
    "match": true
   },
   {
+   "draftId": "FR19",
+   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "section": "5.4",
+   "expected": "malformed",
+   "own": "malformed",
+   "match": true
+  },
+  {
+   "draftId": "FR20",
+   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "section": "5.4",
+   "expected": "malformed",
+   "own": "malformed",
+   "match": true
+  },
+  {
+   "draftId": "FR20a",
+   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "section": "5.4",
+   "expected": "malformed",
+   "own": "malformed",
+   "match": true
+  },
+  {
+   "draftId": "FR20b",
+   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "section": "5.4",
+   "expected": "valid",
+   "own": "valid",
+   "match": true
+  },
+  {
    "draftId": "EV14",
    "revision": "draft-gilda-audit-agent-audit-record-00",
    "section": "5.4",
@@ -980,7 +1016,7 @@
   },
   {
    "draftId": "CS10",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-02",
    "section": null,
    "expected": "malformed",
    "own": "malformed",
@@ -988,7 +1024,7 @@
   },
   {
    "draftId": "CS11",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-02",
    "section": null,
    "expected": "valid",
    "own": "valid",
@@ -996,7 +1032,7 @@
   },
   {
    "draftId": "CS12",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-02",
    "section": null,
    "expected": "valid",
    "own": "valid",
@@ -1004,7 +1040,7 @@
   },
   {
    "draftId": "CS13",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-02",
    "section": null,
    "expected": "malformed",
    "own": "malformed",
@@ -1012,7 +1048,7 @@
   },
   {
    "draftId": "CS14",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-02",
    "section": null,
    "expected": "malformed",
    "own": "malformed",
@@ -1020,7 +1056,7 @@
   },
   {
    "draftId": "CS15",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-02",
    "section": null,
    "expected": "valid",
    "own": "valid",
@@ -1028,7 +1064,7 @@
   },
   {
    "draftId": "CS16",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-02",
    "section": null,
    "expected": "valid",
    "own": "valid",
@@ -1036,7 +1072,7 @@
   },
   {
    "draftId": "CS17",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-02",
    "section": null,
    "expected": "valid",
    "own": "valid",
@@ -1044,7 +1080,7 @@
   },
   {
    "draftId": "CS18",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": null,
    "expected": "valid",
    "own": "malformed",
@@ -1052,7 +1088,7 @@
   },
   {
    "draftId": "CS19",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": null,
    "expected": "valid",
    "own": "malformed",
@@ -1060,7 +1096,7 @@
   },
   {
    "draftId": "CS20",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": null,
    "expected": "valid",
    "own": "malformed",
@@ -1068,7 +1104,7 @@
   },
   {
    "draftId": "CS21",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": null,
    "expected": "valid",
    "own": "malformed",
@@ -1076,7 +1112,7 @@
   },
   {
    "draftId": "CS22",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": null,
    "expected": "valid",
    "own": "malformed",
@@ -1084,7 +1120,7 @@
   },
   {
    "draftId": "CS23",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": null,
    "expected": "malformed",
    "own": "malformed",
@@ -1092,7 +1128,7 @@
   },
   {
    "draftId": "CS24",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": null,
    "expected": "malformed",
    "own": "malformed",
@@ -1100,7 +1136,7 @@
   },
   {
    "draftId": "CS25",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": null,
    "expected": "valid",
    "own": "valid",
@@ -1108,7 +1144,7 @@
   },
   {
    "draftId": "CS26",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": null,
    "expected": "valid",
    "own": "malformed",
@@ -1116,7 +1152,7 @@
   },
   {
    "draftId": "CS27",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": null,
    "expected": "valid",
    "own": "malformed",
@@ -1124,7 +1160,7 @@
   },
   {
    "draftId": "CS28",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": null,
    "expected": "valid",
    "own": "malformed",
@@ -1132,7 +1168,7 @@
   },
   {
    "draftId": "CS29",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": null,
    "expected": "valid",
    "own": "malformed",
@@ -1140,7 +1176,7 @@
   },
   {
    "draftId": "CS30",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": null,
    "expected": "valid",
    "own": "malformed",
@@ -1148,7 +1184,7 @@
   },
   {
    "draftId": "CS31",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": null,
    "expected": "valid",
    "own": "malformed",
@@ -1156,7 +1192,7 @@
   },
   {
    "draftId": "CS32",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": null,
    "expected": "valid",
    "own": "valid",
@@ -1164,7 +1200,7 @@
   },
   {
    "draftId": "CS33",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": null,
    "expected": "valid",
    "own": "valid",
@@ -1172,7 +1208,7 @@
   },
   {
    "draftId": "CS34",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": null,
    "expected": "valid",
    "own": "malformed",
@@ -1180,7 +1216,7 @@
   },
   {
    "draftId": "CS35",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": null,
    "expected": "malformed",
    "own": "malformed",
@@ -1188,7 +1224,7 @@
   },
   {
    "draftId": "CS36",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": null,
    "expected": "malformed",
    "own": "malformed",
@@ -1196,7 +1232,7 @@
   },
   {
    "draftId": "CS37",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": null,
    "expected": "malformed",
    "own": "malformed",
@@ -1204,7 +1240,7 @@
   },
   {
    "draftId": "CS38",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": null,
    "expected": "valid",
    "own": "malformed",
@@ -1212,7 +1248,7 @@
   },
   {
    "draftId": "CS39",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": null,
    "expected": "valid",
    "own": "malformed",
@@ -1220,7 +1256,7 @@
   },
   {
    "draftId": "CS40",
-   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": null,
    "expected": "valid",
    "own": "malformed",
@@ -1443,6 +1479,54 @@
    "match": true
   },
   {
+   "draftId": "R19",
+   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "section": "4.7.1",
+   "expected": "valid",
+   "own": "valid",
+   "match": true
+  },
+  {
+   "draftId": "R20",
+   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "section": "4.7.1",
+   "expected": "valid",
+   "own": "valid",
+   "match": true
+  },
+  {
+   "draftId": "R21",
+   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "section": "4.7.1",
+   "expected": "valid",
+   "own": "valid",
+   "match": true
+  },
+  {
+   "draftId": "R22",
+   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "section": "4.7.1",
+   "expected": "valid",
+   "own": "valid",
+   "match": true
+  },
+  {
+   "draftId": "R23",
+   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "section": "4.7.1",
+   "expected": "valid",
+   "own": "valid",
+   "match": true
+  },
+  {
+   "draftId": "R24",
+   "revision": "draft-gilda-audit-agent-audit-record-01",
+   "section": "4.7.1",
+   "expected": "valid",
+   "own": "valid",
+   "match": true
+  },
+  {
    "draftId": "IS1",
    "revision": "draft-gilda-audit-agent-audit-record-03",
    "section": null,
@@ -1476,7 +1560,7 @@
   },
   {
    "draftId": "PS1b",
-   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "revision": "draft-gilda-audit-agent-audit-record-03",
    "section": "5.4",
    "expected": "indeterminate",
    "own": "malformed",
@@ -1676,7 +1760,7 @@
   },
   {
    "draftId": "X1",
-   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": "4.1.1",
    "expected": "malformed",
    "own": "malformed",
@@ -1684,7 +1768,7 @@
   },
   {
    "draftId": "X2",
-   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "revision": "draft-gilda-audit-agent-audit-record-03",
    "section": "4.6",
    "expected": "malformed",
    "own": "malformed",
@@ -1692,7 +1776,7 @@
   },
   {
    "draftId": "X3",
-   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "revision": "draft-gilda-audit-agent-audit-record-03",
    "section": "4.3",
    "expected": "malformed",
    "own": "malformed",
@@ -1700,7 +1784,7 @@
   },
   {
    "draftId": "X4",
-   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": "4.8",
    "expected": "malformed",
    "own": "malformed",
@@ -1708,7 +1792,7 @@
   },
   {
    "draftId": "X5",
-   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": "4.8",
    "expected": "malformed",
    "own": "malformed",
@@ -1716,7 +1800,7 @@
   },
   {
    "draftId": "X6",
-   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": "5.9",
    "expected": "malformed",
    "own": "valid",
@@ -1724,7 +1808,7 @@
   },
   {
    "draftId": "X7",
-   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": "5.9",
    "expected": "malformed",
    "own": "malformed",
@@ -1732,7 +1816,7 @@
   },
   {
    "draftId": "X8",
-   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "revision": "draft-gilda-audit-agent-audit-record-03",
    "section": "4.2",
    "expected": "malformed",
    "own": "malformed",
@@ -1740,7 +1824,7 @@
   },
   {
    "draftId": "X9",
-   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "revision": "draft-gilda-audit-agent-audit-record-03",
    "section": "4.4",
    "expected": "malformed",
    "own": "malformed",
@@ -1748,7 +1832,7 @@
   },
   {
    "draftId": "X10",
-   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "revision": "draft-gilda-audit-agent-audit-record-03",
    "section": "4.6",
    "expected": "malformed",
    "own": "malformed",
@@ -1756,7 +1840,7 @@
   },
   {
    "draftId": "X11",
-   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "revision": "draft-gilda-audit-agent-audit-record-03",
    "section": "4.7",
    "expected": "valid",
    "own": "valid",
@@ -1764,7 +1848,7 @@
   },
   {
    "draftId": "X12",
-   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "revision": "draft-gilda-audit-agent-audit-record-03",
    "section": "4.7",
    "expected": "valid",
    "own": "valid",
@@ -1772,7 +1856,7 @@
   },
   {
    "draftId": "X13",
-   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "revision": "draft-gilda-audit-agent-audit-record-03",
    "section": "4.7",
    "expected": "valid",
    "own": "valid",
@@ -1780,7 +1864,7 @@
   },
   {
    "draftId": "X14",
-   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "revision": "draft-gilda-audit-agent-audit-record-03",
    "section": "4.7",
    "expected": "valid",
    "own": "valid",
@@ -1788,7 +1872,7 @@
   },
   {
    "draftId": "X15",
-   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "revision": "draft-gilda-audit-agent-audit-record-03",
    "section": "4.6",
    "expected": "malformed",
    "own": "malformed",
@@ -1796,7 +1880,7 @@
   },
   {
    "draftId": "X16",
-   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "revision": "draft-gilda-audit-agent-audit-record-03",
    "section": "4.7",
    "expected": "malformed",
    "own": "malformed",
@@ -1804,7 +1888,7 @@
   },
   {
    "draftId": "X17",
-   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": "4.9",
    "expected": "malformed",
    "own": "malformed",
@@ -1812,7 +1896,7 @@
   },
   {
    "draftId": "X18",
-   "revision": "draft-gilda-audit-agent-audit-record-00",
+   "revision": "draft-gilda-audit-agent-audit-record-04",
    "section": "4.9",
    "expected": "malformed",
    "own": "malformed",

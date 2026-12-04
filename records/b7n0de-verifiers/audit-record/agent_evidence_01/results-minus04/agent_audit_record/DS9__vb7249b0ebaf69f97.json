@@ -1,0 +1,28 @@
+{
+ "draftId": "DS9",
+ "draftRevision": "draft-gilda-audit-agent-audit-record-04",
+ "draftSection": null,
+ "expected": {
+  "codes": [
+   "data-subject-purpose-undeclared"
+  ],
+  "verdict": "malformed"
+ },
+ "file": "statements/vb7249b0ebaf69f97.json",
+ "kind": "reject",
+ "match": true,
+ "own": {
+  "failure": {
+   "code": "data-subject-purpose-undeclared",
+   "section": "5.2.2",
+   "text": "purpose not on purposes"
+  },
+  "payloadSha256": "0ddda8735fa8a18013805ab1a26d0623fda5bd7d7c5b4bd946cb5ed93f4d964e",
+  "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/agent-audit-record",
+  "signedBy": [
+   "292f087bf72c85a72cdea8483084d18d"
+  ],
+  "verdict": "malformed"
+ },
+ "subMatch": {}
+}

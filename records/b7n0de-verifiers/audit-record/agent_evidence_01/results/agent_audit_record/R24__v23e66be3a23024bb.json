@@ -1,0 +1,47 @@
+{
+ "draftId": "R24",
+ "draftRevision": "draft-gilda-audit-agent-audit-record-01",
+ "draftSection": "4.7.1",
+ "expected": {
+  "codes": [],
+  "dating": {
+   "codes": [
+    "entry-anchor-late"
+   ],
+   "datedAt": "2026-09-19T11:04:20Z",
+   "delegationRoot": {
+    "result": "not-established"
+   },
+   "entry": "malformed"
+  },
+  "derivedTier": "authoritative",
+  "verdict": "valid"
+ },
+ "file": "retained/v23e66be3a23024bb.json",
+ "kind": "accept",
+ "match": true,
+ "own": {
+  "dating": {
+   "datedAt": "2026-09-19T11:04:20Z",
+   "delegationRoot": {
+    "result": "not-established"
+   },
+   "entry": "malformed",
+   "failure": {
+    "code": "entry-anchor-late",
+    "section": "4.7.1",
+    "text": "retention time later than receivedAt + anchorWithin + tolerance"
+   },
+   "receipt": null
+  },
+  "derivedTier": "authoritative",
+  "failure": null,
+  "verdict": "valid"
+ },
+ "subMatch": {
+  "dating.datedAt": true,
+  "dating.delegationRoot": true,
+  "dating.entry": true,
+  "derivedTier": true
+ }
+}

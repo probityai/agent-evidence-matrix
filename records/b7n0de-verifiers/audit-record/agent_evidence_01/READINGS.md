@@ -4,6 +4,8 @@
 
 Where the text of a draft allows more than one reading, the reading implemented is listed here. The column "decided" says whether a vector of the corpus fixes the choice. "No" means the vectors do not test the point, or test it only in a way that gives the same verdict under either reading. Where a code comment or failure text in `tools/` names a reading, it uses these identifiers.
 
+The readings of the profile minus04 (L-PRSKEW to L-RELEASE) are in `RULES_MINUS04.md`.
+
 ## agent-audit-record, revision 03 of the agent audit record draft
 
 | Id | Reading implemented | Section | Decided |
