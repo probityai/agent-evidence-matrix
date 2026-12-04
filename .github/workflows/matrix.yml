@@ -362,6 +362,63 @@ jobs:
           test "$(cat ../dps-scitt-decision-layer/interop/aqta/approval-record/DPS_STANDARD_COMMIT)" = "$DPS_STANDARD_COMMIT"
       - name: Replay and compare with the recorded run
         run: python -I adapters/lemonnier_own_records_adapter.py ../dps-scitt-decision-layer ../dps-standard | diff adapters/lemonnier-own-records-run.txt -
+  # Replays the PRIA V2 reference-comparison cell of row 4 on the statement bytes kept in records/ (the service that
+  # serves them rate-limits, so the run never depends on it). The run and the one-bit digest mutation must equal their
+  # recorded runs, and a statement with one byte changed must be refused as a setup error (exit 2), not scored.
+  # The replay compares digests only, so pria_signature.py verifies the statement's Ed25519 signature under the issuer
+  # key pinned in records/pria-reference/issuer-key.json; an all-zero or one-byte-changed signature must fail (exit 1).
+  # pria_pins.py fails when the statement pin in vectors.json, the one in matrix.json and the kept bytes differ.
+  pria-reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install --require-hashes -r requirements.txt
+      - name: The statement pins in vectors.json and matrix.json equal the kept bytes
+        run: python -I adapters/pria_pins.py
+      - name: The statement's signature verifies under the pinned issuer key
+        run: python -I adapters/pria_signature.py records/pria-reference/statement.cose | diff adapters/pria-signature-run.txt -
+      - name: An all-zero or one-byte-changed signature fails the signature check
+        run: |
+          for kind in zero flip; do
+            python3 -I -c "
+          import sys
+          b = bytearray(open(sys.argv[1], 'rb').read())
+          assert b[-66:-64] == bytes([0x58, 0x40]), 'the last item is not a 64-byte signature'
+          if sys.argv[3] == 'zero':
+              b[-64:] = bytes(64)
+          else:
+              b[-33] ^= 1
+          open(sys.argv[2], 'wb').write(b)
+          " records/pria-reference/statement.cose "$RUNNER_TEMP/pria-sig-$kind.cose" "$kind"
+            set +e
+            python -I adapters/pria_signature.py "$RUNNER_TEMP/pria-sig-$kind.cose" > "$RUNNER_TEMP/pria-sig-$kind.txt" 2>&1
+            rc=$?
+            set -e
+            if [ "$rc" != 1 ]; then echo "$kind: expected exit 1, got $rc"; cat "$RUNNER_TEMP/pria-sig-$kind.txt"; exit 1; fi
+            grep -qP "^signature\\tfails\\t" "$RUNNER_TEMP/pria-sig-$kind.txt"
+          done
+      - name: Replay and compare with the recorded run
+        run: python -I adapters/pria_reference.py records/pria-reference/statement.cose | diff adapters/pria-reference-run.txt -
+      - name: The digest mutation equals the recorded tamper run
+        run: |
+          set +e
+          python -I adapters/pria_reference.py records/pria-reference/statement.cose --mutation > "$RUNNER_TEMP/pria-mut.txt"
+          rc=$?
+          set -e
+          if [ "$rc" != 1 ]; then echo "expected exit 1, got $rc"; exit 1; fi
+          diff adapters/pria-reference-tamper-run.txt "$RUNNER_TEMP/pria-mut.txt"
+      - name: A changed statement byte is a setup error, not a result
+        run: |
+          python3 -c "import sys; b = bytearray(open(sys.argv[1], 'rb').read()); b[-1] ^= 1; open(sys.argv[2], 'wb').write(b)" records/pria-reference/statement.cose "$RUNNER_TEMP/pria-flipped.cose"
+          set +e
+          python -I adapters/pria_reference.py "$RUNNER_TEMP/pria-flipped.cose" > "$RUNNER_TEMP/pria-flipped.txt" 2>&1
+          rc=$?
+          set -e
+          if [ "$rc" != 2 ]; then echo "expected exit 2, got $rc"; cat "$RUNNER_TEMP/pria-flipped.txt"; exit 1; fi
+          grep -q "^setup error: statement does not match the fixture pin" "$RUNNER_TEMP/pria-flipped.txt"
   # Replays the audit-record and approval-binding cells of row 4 on the corpora of the pinned reader (0.39.0): the
   # project's verifiers, run fresh from copies with python -I, beside our reader. Every disagreement must be a member
   # or case added after the project's report, or one whose expectation moved since; anything else exits 1. The run

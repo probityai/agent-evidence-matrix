@@ -1,0 +1,23 @@
+“ÑX{§2papplication/jsonWisoluce-case18-issuer-1¢shttps://isoluce.netx3urn:isoluce:scitt:pria-v2:release-evidence:20261125†Y{
+  "deployment_observation": {
+    "basis": "read-back-of-files-at-deployment-destinations",
+    "expected_artifact_set_digest": "sha256:e1608bb56dc11bcf286a515feff7f476662b73d611864900588a31ce05455940",
+    "files_compared": 85,
+    "files_matching": 85,
+    "observed_artifact_set_digest": "sha256:e1608bb56dc11bcf286a515feff7f476662b73d611864900588a31ce05455940"
+  },
+  "deployment_plan_digest": "sha256:d722cd6ac00958d601551efe639e21b97a8a349e9454e1c92a3675adebbed41d",
+  "fixture": "production-derived-release-summary",
+  "plan_digest_from_approval_reference": "sha256:d722cd6ac00958d601551efe639e21b97a8a349e9454e1c92a3675adebbed41d",
+  "plan_digest_from_test_report": "sha256:d722cd6ac00958d601551efe639e21b97a8a349e9454e1c92a3675adebbed41d",
+  "private_test_report_commitment": {
+    "digest": "sha256:703838883169da56f0a046c987b7e904467fb5acdf65aad4216085b56e7463fb",
+    "profile": "PRIA-V2-RELEASE-TEST-REPORT-v1"
+  },
+  "release_date": "2026-11-25",
+  "test_assertion": {
+    "checks_passed": 1946,
+    "result": "pass"
+  }
+}
+X@HË„OÂ˝[Iág‘‰˜‘p∆k8^œµ†∑=Ì¡‰–~S:≥Ω7áGË:œ(/∞Ù3≥9‰’;cÚ
