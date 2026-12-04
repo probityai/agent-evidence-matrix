@@ -1,0 +1,83 @@
+{
+ "draftId": "CS38",
+ "draftRevision": "draft-gilda-audit-agent-audit-record-04",
+ "draftSection": null,
+ "expected": {
+  "codes": [],
+  "derivedTier": "authoritative",
+  "set": {
+   "codes": [
+    "consumption-set-asset-mismatch"
+   ],
+   "verdict": "malformed",
+   "withinLimit": [
+    true,
+    true
+   ]
+  },
+  "verdict": "valid"
+ },
+ "file": "sets/vdb9556d48947ef84.json",
+ "kind": "accept",
+ "match": true,
+ "own": {
+  "derivedTier": "authoritative",
+  "records": [
+   {
+    "derivedAgreement": "agree",
+    "derivedObserved": "occurred",
+    "derivedTier": "authoritative",
+    "derivedUnavailable": [],
+    "failure": null,
+    "payloadSha256": "b6bec446916b5f2e24a12b527a294e469f7a3a0f679a58e2c6f96631cdb1c53b",
+    "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/agent-audit-record",
+    "recomputedRequestDigest": "202057fd18d02cb2809ad143febfc63e28f78d334b0d4d38c382e922fe0d50e3",
+    "signedBy": [
+     "292f087bf72c85a72cdea8483084d18d"
+    ],
+    "verdict": "valid",
+    "withinLimit": true
+   },
+   {
+    "derivedAgreement": "agree",
+    "derivedObserved": "occurred",
+    "derivedTier": "authoritative",
+    "derivedUnavailable": [],
+    "failure": null,
+    "payloadSha256": "10877a7b4f127bc0c7529337935bfc8e1bb8d16eb22d3a40c6c94f05ef071850",
+    "predicateType": "https://probityai.github.io/agent-evidence-vectors/predicate/v1/agent-audit-record",
+    "recomputedRequestDigest": "bec9c80a8ab5c0b5f32fcc9ae11cb5479f2f571e32780c6919b0f81adada402a",
+    "signedBy": [
+     "292f087bf72c85a72cdea8483084d18d"
+    ],
+    "verdict": "valid",
+    "withinLimit": true
+   }
+  ],
+  "set": {
+   "conflicts": [],
+   "consumptionFailures": [
+    {
+     "check": "asset-mismatch",
+     "code": "consumption-set-asset-mismatch",
+     "denominations": [
+      "('asset', 'eip155:8453/erc20:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', 6)",
+      "('asset', 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp/token:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 6)"
+     ],
+     "limitDigest": "9bf5456f2d7dfe274e26d225a7c4ee1d2e76293e917b21eac737766ef3bca4aa"
+    }
+   ],
+   "missing": [],
+   "verdict": "malformed",
+   "withinLimit": [
+    true,
+    true
+   ]
+  },
+  "verdict": "valid"
+ },
+ "subMatch": {
+  "derivedTier": true,
+  "set.verdict": true
+ }
+}

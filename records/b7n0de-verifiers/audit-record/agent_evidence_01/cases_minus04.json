@@ -1,0 +1,985 @@
+{
+ "schema": "b7n0de.minus04_cases.v1",
+ "written_at": "2026-11-19T19:14:00Z",
+ "note": "Expectations written before the first run of tools/minus04_cases.py. Base members are read from vectors-agent-audit-record at the run's commit; cases with mutate are re-signed with a deterministic test key (seed in tools/minus04_cases.py, not a secret). Source abbreviations as in tools/aar_verifier.py.",
+ "cases": [
+  {
+   "id": "PR-fall-PR1",
+   "rule": "5.2.1 principal",
+   "check": "*",
+   "role": "fall",
+   "base": "PR1",
+   "expect": "valid",
+   "resign": false,
+   "source": "M PR1 L3410"
+  },
+  {
+   "id": "PR-fall-PR2",
+   "rule": "5.2.1 principal",
+   "check": "*",
+   "role": "fall",
+   "base": "PR2",
+   "expect": "valid",
+   "resign": false,
+   "source": "M PR2 L3426"
+  },
+  {
+   "id": "PR-fall-PR3",
+   "rule": "5.2.1 principal",
+   "check": "*",
+   "role": "fall",
+   "base": "PR3",
+   "expect": "valid",
+   "resign": false,
+   "source": "M PR3 L3442"
+  },
+  {
+   "id": "PR4-gegen",
+   "rule": "5.2.1 principal PR4",
+   "check": "PR4",
+   "role": "gegenfall",
+   "base": "PR4",
+   "expect": "malformed:principal-thumbprint-mismatch",
+   "resign": false,
+   "source": "M L3458; P L46-47"
+  },
+  {
+   "id": "PR5-gegen",
+   "rule": "5.2.1 principal PR5",
+   "check": "PR5",
+   "role": "gegenfall",
+   "base": "PR5",
+   "expect": "malformed:principal-expired",
+   "resign": false,
+   "source": "M L3475; P L40-42"
+  },
+  {
+   "id": "PR6-gegen",
+   "rule": "5.2.1 principal PR6",
+   "check": "PR6",
+   "role": "gegenfall",
+   "base": "PR6",
+   "expect": "malformed:principal-credential-unbound",
+   "resign": false,
+   "source": "M L3492; P L37-39"
+  },
+  {
+   "id": "PR7-gegen",
+   "rule": "5.2.1 principal PR7",
+   "check": "PR7",
+   "role": "gegenfall",
+   "base": "PR7",
+   "expect": "malformed:principal-member-missing",
+   "resign": false,
+   "source": "M L3509; P L21-24"
+  },
+  {
+   "id": "PR8-gegen",
+   "rule": "5.2.1 principal PR8",
+   "check": "PR8",
+   "role": "gegenfall",
+   "base": "PR8",
+   "expect": "malformed:principal-subject-mismatch",
+   "resign": false,
+   "source": "M L3526; P L27-28"
+  },
+  {
+   "id": "PR9-gegen",
+   "rule": "5.2.1 principal PR9",
+   "check": "PR9",
+   "role": "gegenfall",
+   "base": "PR9",
+   "expect": "malformed:principal-kid-mismatch",
+   "resign": false,
+   "source": "M L3543; P L44-45"
+  },
+  {
+   "id": "PR10-gegen",
+   "rule": "5.2.1 principal PR10",
+   "check": "PR10",
+   "role": "gegenfall",
+   "base": "PR10",
+   "expect": "malformed:principal-not-yet-valid",
+   "resign": false,
+   "source": "M L3560; P L40-42"
+  },
+  {
+   "id": "PR11-gegen",
+   "rule": "5.2.1 principal PR11",
+   "check": "PR11",
+   "role": "gegenfall",
+   "base": "PR11",
+   "expect": "malformed:principal-member-unknown",
+   "resign": false,
+   "source": "M L3577; P L21-24"
+  },
+  {
+   "id": "PR-FORM-gegen-audience-empty",
+   "rule": "5.2.1 principal form",
+   "check": "PR-FORM",
+   "role": "gegenfall",
+   "base": "PR1",
+   "expect": "malformed:principal-malformed",
+   "mutate": [
+    {
+     "op": "set",
+     "path": [
+      "principal",
+      "audience"
+     ],
+     "value": []
+    }
+   ],
+   "resign": true,
+   "source": "P L30"
+  },
+  {
+   "id": "PR-FORM-gegen-private-member",
+   "rule": "5.2.1 principal form",
+   "check": "PR-FORM",
+   "role": "gegenfall",
+   "base": "PR1",
+   "expect": "malformed:principal-malformed",
+   "mutate": [
+    {
+     "op": "set",
+     "path": [
+      "principal",
+      "key",
+      "d"
+     ],
+     "value": "AAAA"
+    }
+   ],
+   "resign": true,
+   "source": "P L44-45"
+  },
+  {
+   "id": "PR-FORM-gegen-issuer-http",
+   "rule": "5.2.1 principal form",
+   "check": "PR-FORM",
+   "role": "gegenfall",
+   "base": "PR1",
+   "expect": "malformed:principal-malformed",
+   "mutate": [
+    {
+     "op": "set",
+     "path": [
+      "principal",
+      "issuer"
+     ],
+     "value": "http://idp.example.org/oauth2/default"
+    }
+   ],
+   "resign": true,
+   "source": "P L26"
+  },
+  {
+   "id": "PR-fall-resigned-control",
+   "rule": "5.2.1 principal",
+   "check": "*",
+   "role": "fall",
+   "base": "PR1",
+   "expect": "valid",
+   "resign": false,
+   "note": "PR1 re-signed with the case key unchanged: the signature path of the cases holds"
+  },
+  {
+   "id": "PR10-skew-at",
+   "rule": "5.2.1 principal PR10 (reading L-PRSKEW)",
+   "check": "PR10",
+   "role": "fall",
+   "base": "PR1",
+   "expect": "valid",
+   "mutate": [
+    {
+     "op": "set",
+     "path": [
+      "principal",
+      "issuedAt"
+     ],
+     "value": "2026-09-19T11:09:02Z"
+    }
+   ],
+   "resign": true,
+   "note": "issuedAt exactly 300 s after decision.reportedAt; reading, no vector decides it"
+  },
+  {
+   "id": "PR10-skew-past",
+   "rule": "5.2.1 principal PR10 (reading L-PRSKEW)",
+   "check": "PR10",
+   "role": "gegenfall",
+   "base": "PR1",
+   "expect": "malformed:principal-not-yet-valid",
+   "mutate": [
+    {
+     "op": "set",
+     "path": [
+      "principal",
+      "issuedAt"
+     ],
+     "value": "2026-09-19T11:09:03Z"
+    }
+   ],
+   "resign": true,
+   "note": "301 s; reading"
+  },
+  {
+   "id": "PR5-skew-at",
+   "rule": "5.2.1 principal PR5 (reading L-PRSKEW)",
+   "check": "PR5",
+   "role": "fall",
+   "base": "PR1",
+   "expect": "valid",
+   "mutate": [
+    {
+     "op": "set",
+     "path": [
+      "principal",
+      "issuedAt"
+     ],
+     "value": "2026-09-19T10:00:00Z"
+    },
+    {
+     "op": "set",
+     "path": [
+      "principal",
+      "expiresAt"
+     ],
+     "value": "2026-09-19T10:59:02Z"
+    }
+   ],
+   "resign": true,
+   "note": "expired exactly 300 s before decision.reportedAt; reading"
+  },
+  {
+   "id": "PR5-skew-past",
+   "rule": "5.2.1 principal PR5 (reading L-PRSKEW)",
+   "check": "PR5",
+   "role": "gegenfall",
+   "base": "PR1",
+   "expect": "malformed:principal-expired",
+   "mutate": [
+    {
+     "op": "set",
+     "path": [
+      "principal",
+      "issuedAt"
+     ],
+     "value": "2026-09-19T10:00:00Z"
+    },
+    {
+     "op": "set",
+     "path": [
+      "principal",
+      "expiresAt"
+     ],
+     "value": "2026-09-19T10:59:01Z"
+    }
+   ],
+   "resign": true,
+   "note": "301 s; reading"
+  },
+  {
+   "id": "DS-fall-DS1",
+   "rule": "5.2.2 dataSubject",
+   "check": "*",
+   "role": "fall",
+   "base": "DS1",
+   "expect": "valid",
+   "resign": false,
+   "source": "M DS1 L3594"
+  },
+  {
+   "id": "DS-fall-DS2",
+   "rule": "5.2.2 dataSubject",
+   "check": "*",
+   "role": "fall",
+   "base": "DS2",
+   "expect": "valid",
+   "resign": false,
+   "source": "M DS2 L3610"
+  },
+  {
+   "id": "DS-fall-DS3",
+   "rule": "5.2.2 dataSubject",
+   "check": "*",
+   "role": "fall",
+   "base": "DS3",
+   "expect": "valid",
+   "resign": false,
+   "source": "M DS3 L3626"
+  },
+  {
+   "id": "DS4-gegen",
+   "rule": "5.2.2 dataSubject DS4",
+   "check": "DS4",
+   "role": "gegenfall",
+   "base": "DS4",
+   "expect": "malformed:data-subject-member-missing",
+   "resign": false,
+   "source": "M L3642; D L27-30"
+  },
+  {
+   "id": "DS5-gegen",
+   "rule": "5.2.2 dataSubject DS5",
+   "check": "DS5",
+   "role": "gegenfall",
+   "base": "DS5",
+   "expect": "malformed:data-subject-member-unknown",
+   "resign": false,
+   "source": "M L3659; D L27-30"
+  },
+  {
+   "id": "DS6-gegen",
+   "rule": "5.2.2 dataSubject DS6",
+   "check": "DS6",
+   "role": "gegenfall",
+   "base": "DS6",
+   "expect": "malformed:data-subject-malformed",
+   "resign": false,
+   "source": "M L3676; D L34-37"
+  },
+  {
+   "id": "DS7-gegen",
+   "rule": "5.2.2 dataSubject DS7",
+   "check": "DS7",
+   "role": "gegenfall",
+   "base": "DS7",
+   "expect": "malformed:data-subject-merged",
+   "resign": false,
+   "source": "M L3693; D L40-42"
+  },
+  {
+   "id": "DS8-gegen",
+   "rule": "5.2.2 dataSubject DS8",
+   "check": "DS8",
+   "role": "gegenfall",
+   "base": "DS8",
+   "expect": "malformed:data-subject-relation-mismatch",
+   "resign": false,
+   "source": "M L3710; D L38-43"
+  },
+  {
+   "id": "DS9-gegen",
+   "rule": "5.2.2 dataSubject DS9",
+   "check": "DS9",
+   "role": "gegenfall",
+   "base": "DS9",
+   "expect": "malformed:data-subject-purpose-undeclared",
+   "resign": false,
+   "source": "M L3727; D L48-49"
+  },
+  {
+   "id": "DS10-gegen",
+   "rule": "5.2.2 dataSubject DS10",
+   "check": "DS10",
+   "role": "gegenfall",
+   "base": "DS10",
+   "expect": "malformed:data-subject-purposes-digest-mismatch",
+   "resign": false,
+   "source": "M L3744; D L47-48"
+  },
+  {
+   "id": "DS6-gegen-scheme",
+   "rule": "5.2.2 dataSubject DS6",
+   "check": "DS6",
+   "role": "gegenfall",
+   "base": "DS1",
+   "expect": "malformed:data-subject-malformed",
+   "mutate": [
+    {
+     "op": "set",
+     "path": [
+      "dataSubject",
+      "scheme"
+     ],
+     "value": "sha256"
+    }
+   ],
+   "resign": true,
+   "source": "D L32"
+  },
+  {
+   "id": "PS3-fall",
+   "rule": "5.4 PS3",
+   "check": "PS3",
+   "role": "fall",
+   "base": "PS3",
+   "expect": "valid",
+   "resign": false,
+   "source": "M PS3 L3359; R L457-461"
+  },
+  {
+   "id": "PS3-gegen-evaluated",
+   "rule": "5.4 PS3",
+   "check": "PS3",
+   "role": "gegenfall",
+   "base": "PS3",
+   "expect": "malformed:evaluation-inconsistent",
+   "mutate": [
+    {
+     "op": "set",
+     "path": [
+      "evaluation",
+      "status"
+     ],
+     "value": "evaluated"
+    },
+    {
+     "op": "del",
+     "path": [
+      "evaluation",
+      "unavailableInput"
+     ]
+    }
+   ],
+   "resign": true,
+   "source": "R L457-459: lastResult none is never established, so evaluated is inconsistent"
+  },
+  {
+   "id": "PS4-fall",
+   "rule": "5.4 PS4",
+   "check": "PS4",
+   "role": "fall",
+   "base": "PS4",
+   "expect": "valid",
+   "resign": false,
+   "source": "M PS4 L3376; R L462-464"
+  },
+  {
+   "id": "PS4-gegen-commitment-stale",
+   "rule": "5.4 PS4",
+   "check": "PS4",
+   "role": "gegenfall",
+   "base": "PS4",
+   "expect": "malformed:evaluation-inconsistent",
+   "mutate": [
+    {
+     "op": "set",
+     "path": [
+      "evaluation",
+      "inputs",
+      2,
+      "lastResult"
+     ],
+     "value": "2026-09-19T10:00:00Z"
+    }
+   ],
+   "resign": true,
+   "source": "R L462-464: every entry fresh; a commitment older than maxAge is not current"
+  },
+  {
+   "id": "PS5-fall",
+   "rule": "5.4 PS5",
+   "check": "PS5",
+   "role": "fall",
+   "base": "PS5",
+   "expect": "valid",
+   "resign": false,
+   "source": "M PS5 L3393; R L465-472"
+  },
+  {
+   "id": "PS5-gegen-not-evaluated",
+   "rule": "5.4 PS5",
+   "check": "PS5",
+   "role": "gegenfall",
+   "base": "PS5",
+   "expect": "malformed:evaluation-inconsistent",
+   "mutate": [
+    {
+     "op": "set",
+     "path": [
+      "evaluation",
+      "status"
+     ],
+     "value": "not-evaluated"
+    },
+    {
+     "op": "set",
+     "path": [
+      "evaluation",
+      "unavailableInput"
+     ],
+     "value": [
+      "principal-standing-source"
+     ]
+    }
+   ],
+   "resign": true,
+   "source": "R L468-470: never not-evaluated; a record naming it unavailable fails the recompute of 4.6"
+  },
+  {
+   "id": "SUP-fall-CS18",
+   "rule": "5.9 supersedes",
+   "check": "CS-SUPERSEDES",
+   "role": "fall",
+   "base": "CS18",
+   "expect": "records=valid,valid;set=valid",
+   "resign": false,
+   "source": "M CS18 L2212; C3 L32-34"
+  },
+  {
+   "id": "SUP-gegen-CS23",
+   "rule": "5.9 supersedes",
+   "check": "CS23",
+   "role": "gegenfall",
+   "base": "CS23",
+   "expect": "malformed:consumption-supersedes-self",
+   "resign": false,
+   "source": "M CS23 L2327; C3 L33-34"
+  },
+  {
+   "id": "SUP-gegen-CS24",
+   "rule": "5.9 supersedes",
+   "check": "CS24",
+   "role": "gegenfall",
+   "base": "CS24",
+   "expect": "malformed:consumption-value-invalid",
+   "resign": false,
+   "source": "M CS24 L2344; R L299-300"
+  },
+  {
+   "id": "LEDGER-fall-CS22",
+   "rule": "5.9 supersedes ledger",
+   "check": "CS-LEDGER",
+   "role": "fall",
+   "base": "CS22",
+   "expect": "records=valid,valid,valid;set=valid",
+   "resign": false,
+   "source": "M CS22 L2304; C3 L41-44"
+  },
+  {
+   "id": "LEDGER-fall-CS25",
+   "rule": "5.9 supersedes ledger",
+   "check": "CS-LEDGER",
+   "role": "fall",
+   "base": "CS25",
+   "expect": "records=valid,valid;set=valid",
+   "resign": false,
+   "source": "M CS25 L2361; C3 L44"
+  },
+  {
+   "id": "LEDGER-gegen-CS20",
+   "rule": "5.9 supersedes ledger",
+   "check": "CS-LEDGER",
+   "role": "gegenfall",
+   "base": "CS20",
+   "expect": "records=valid,valid;set=malformed:consumption-set-release-unshown",
+   "resign": false,
+   "source": "M CS20 L2256; R L309-312"
+  },
+  {
+   "id": "LEDGER-gegen-CS21",
+   "rule": "5.9 supersedes ledger",
+   "check": "CS-LEDGER",
+   "role": "gegenfall",
+   "base": "CS21",
+   "expect": "records=valid,valid;set=malformed:consumption-set-stale-revision",
+   "resign": false,
+   "source": "M CS21 L2280; R L313-315"
+  },
+  {
+   "id": "CLAIM-fall-CS28",
+   "rule": "5.9 held claim, none ends it",
+   "check": "CS28",
+   "role": "fall",
+   "base": "CS28",
+   "expect": "records=valid,valid,valid;set=valid",
+   "resign": false,
+   "source": "M CS28 L2427; R L326-329"
+  },
+  {
+   "id": "CLAIM-fall-CS29",
+   "rule": "5.9 held claim, unknown carried",
+   "check": "CS28",
+   "role": "fall",
+   "base": "CS29",
+   "expect": "records=valid,valid,valid;set=valid",
+   "resign": false,
+   "source": "M CS29 L2450; R L329-330"
+  },
+  {
+   "id": "CLAIM-gegen-CS30",
+   "rule": "5.9 held claim, unknown carried",
+   "check": "CS-LEDGER",
+   "role": "gegenfall",
+   "base": "CS30",
+   "expect": "records=valid,valid,valid;set=malformed:consumption-set-release-unshown",
+   "resign": false,
+   "source": "M CS30 L2473; R L330-331"
+  },
+  {
+   "id": "RETRY-fall-CS26",
+   "rule": "5.9 retry as new",
+   "check": "CS31",
+   "role": "fall",
+   "base": "CS26",
+   "expect": "records=valid,valid;set=valid",
+   "resign": false,
+   "source": "M CS26 L2383; C3 L53-55"
+  },
+  {
+   "id": "RETRY-fall-CS27",
+   "rule": "5.9 retry as new",
+   "check": "CS31",
+   "role": "fall",
+   "base": "CS27",
+   "expect": "records=valid,valid;set=valid",
+   "resign": false,
+   "source": "M CS27 L2405"
+  },
+  {
+   "id": "RETRY-gegen-CS31",
+   "rule": "5.9 retry as new",
+   "check": "CS31",
+   "role": "gegenfall",
+   "base": "CS31",
+   "expect": "records=valid,valid;set=malformed:consumption-set-retry-as-new",
+   "resign": false,
+   "source": "M CS31 L2498; C3 L59-63"
+  },
+  {
+   "id": "RETRY-gegen-CS32",
+   "rule": "5.9 retry as new, not keyed by limit document",
+   "check": "CS32",
+   "role": "gegenfall",
+   "base": "CS32",
+   "expect": "records=valid,valid;set=malformed:consumption-set-retry-as-new",
+   "resign": false,
+   "source": "M CS32 L2522; C3 L62-63"
+  },
+  {
+   "id": "RETRY-fall-CS33",
+   "rule": "5.9 retry as new, scope",
+   "check": "CS33",
+   "role": "fall",
+   "base": "CS33",
+   "expect": "records=valid,valid;set=valid",
+   "resign": false,
+   "source": "M CS33 L2546; C3 L64-65"
+  },
+  {
+   "id": "ASSET-fall-CS34",
+   "rule": "5.9 asset",
+   "check": "CS-ASSET",
+   "role": "fall",
+   "base": "CS34",
+   "expect": "valid",
+   "resign": false,
+   "source": "M CS34 L2568; C3 L24-31"
+  },
+  {
+   "id": "ASSET-gegen-CS35",
+   "rule": "5.9 asset",
+   "check": "CS35",
+   "role": "gegenfall",
+   "base": "CS35",
+   "expect": "malformed:consumption-value-invalid",
+   "resign": false,
+   "source": "M CS35 L2585; R L344-346"
+  },
+  {
+   "id": "ASSET-gegen-CS36",
+   "rule": "5.9 asset",
+   "check": "CS36",
+   "role": "gegenfall",
+   "base": "CS36",
+   "expect": "malformed:consumption-value-invalid",
+   "resign": false,
+   "source": "M CS36 L2602; C3 L27"
+  },
+  {
+   "id": "ASSET-gegen-CS37",
+   "rule": "5.9 asset",
+   "check": "CS-ASSET-UNIT",
+   "role": "gegenfall",
+   "base": "CS37",
+   "expect": "malformed:consumption-unit-ambiguous",
+   "resign": false,
+   "source": "M CS37 L2619; C3 L19-20"
+  },
+  {
+   "id": "ASSET-gegen-keys",
+   "rule": "5.9 asset",
+   "check": "CS-ASSET-KEYS",
+   "role": "gegenfall",
+   "base": "CS34",
+   "expect": "malformed:consumption-value-invalid",
+   "mutate": [
+    {
+     "op": "set",
+     "path": [
+      "$consumption",
+      "asset",
+      "symbol"
+     ],
+     "value": "USDC"
+    }
+   ],
+   "resign": true,
+   "source": "C3 L24-26: an object carrying exactly id and decimals"
+  },
+  {
+   "id": "ASSET-fall-CS40",
+   "rule": "5.9 asset, one denomination per ledger",
+   "check": "CS38",
+   "role": "fall",
+   "base": "CS40",
+   "expect": "records=valid,valid;set=valid",
+   "resign": false,
+   "source": "M CS40 L2684"
+  },
+  {
+   "id": "ASSET-gegen-CS38",
+   "rule": "5.9 asset, one denomination per ledger",
+   "check": "CS38",
+   "role": "gegenfall",
+   "base": "CS38",
+   "expect": "records=valid,valid;set=malformed:consumption-set-asset-mismatch",
+   "resign": false,
+   "source": "M CS38 L2636; C3 L45-47"
+  },
+  {
+   "id": "ASSET-gegen-CS39",
+   "rule": "5.9 asset, one denomination per ledger",
+   "check": "CS38",
+   "role": "gegenfall",
+   "base": "CS39",
+   "expect": "records=valid,valid;set=malformed:consumption-set-asset-mismatch",
+   "resign": false,
+   "source": "M CS39 L2660; C3 L46-47"
+  },
+  {
+   "id": "NOOTHER-gegen",
+   "rule": "5.9 and no other",
+   "check": "CS9",
+   "role": "gegenfall",
+   "base": "CS34",
+   "expect": "malformed:consumption-malformed",
+   "mutate": [
+    {
+     "op": "set",
+     "path": [
+      "$consumption",
+      "note"
+     ],
+     "value": "extra"
+    }
+   ],
+   "resign": true,
+   "source": "-03 5.9 CS9; C4 L24-26"
+  },
+  {
+   "id": "PAYEE-fall-CS41",
+   "rule": "5.9 payee",
+   "check": "CS-PAYEE",
+   "role": "fall",
+   "base": "CS41",
+   "expect": "valid",
+   "resign": false,
+   "source": "M CS41 L2706; R L355-358"
+  },
+  {
+   "id": "PAYEE-gegen-CS42",
+   "rule": "5.9 payee",
+   "check": "CS42",
+   "role": "gegenfall",
+   "base": "CS42",
+   "expect": "malformed:consumption-key-reused",
+   "resign": false,
+   "source": "M CS42 L2722; R L358-360"
+  },
+  {
+   "id": "PAYEE-gegen-not-digest",
+   "rule": "5.9 payee",
+   "check": "CS-PAYEE-DIGEST",
+   "role": "gegenfall",
+   "base": "CS41",
+   "expect": "malformed:consumption-value-invalid",
+   "mutate": [
+    {
+     "op": "set",
+     "path": [
+      "$consumption",
+      "payee"
+     ],
+     "value": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C"
+    }
+   ],
+   "resign": true,
+   "source": "R L355-357: the SHA-256 digest of the CAIP-10 account id"
+  },
+  {
+   "id": "SETTLED-fall-CS43",
+   "rule": "5.9 settled",
+   "check": "CS-SETTLED",
+   "role": "fall",
+   "base": "CS43",
+   "expect": "valid",
+   "resign": false,
+   "source": "M CS43 L2740; R L360-365"
+  },
+  {
+   "id": "SETTLED-gegen-CS44",
+   "rule": "5.9 settled",
+   "check": "CS44",
+   "role": "gegenfall",
+   "base": "CS44",
+   "expect": "malformed:consumption-settled-exceeds",
+   "resign": false,
+   "source": "M CS44 L2756; R L365-366"
+  },
+  {
+   "id": "SETTLED-gegen-CS45",
+   "rule": "5.9 settled",
+   "check": "CS45",
+   "role": "gegenfall",
+   "base": "CS45",
+   "expect": "malformed:consumption-settled-differs",
+   "resign": false,
+   "source": "M CS45 L2774; R L366-367"
+  },
+  {
+   "id": "SETTLED-gegen-CS46",
+   "rule": "5.9 settled",
+   "check": "CS46",
+   "role": "gegenfall",
+   "base": "CS46",
+   "expect": "malformed:consumption-settled-differs",
+   "resign": false,
+   "source": "M CS46 L2792; R L366-367"
+  },
+  {
+   "id": "SETTLED-gegen-CS47",
+   "rule": "5.9 settled",
+   "check": "CS47",
+   "role": "gegenfall",
+   "base": "CS47",
+   "expect": "malformed:consumption-value-invalid",
+   "resign": false,
+   "source": "M CS47 L2810; R L367-368"
+  },
+  {
+   "id": "SETTLED-gegen-CS51",
+   "rule": "5.9 settled",
+   "check": "CS51",
+   "role": "gegenfall",
+   "base": "CS51",
+   "expect": "malformed:consumption-value-invalid",
+   "resign": false,
+   "source": "M CS51 L2894; R L375-378"
+  },
+  {
+   "id": "SETTLED-gegen-keys",
+   "rule": "5.9 settled",
+   "check": "CS-SETTLED-KEYS",
+   "role": "gegenfall",
+   "base": "CS43",
+   "expect": "malformed:consumption-malformed",
+   "mutate": [
+    {
+     "op": "set",
+     "path": [
+      "$consumption",
+      "settled",
+      "note"
+     ],
+     "value": "extra"
+    }
+   ],
+   "resign": true,
+   "source": "R L360-361: carries exactly amount, asset, payee, source and transaction"
+  },
+  {
+   "id": "SETTLED-fall-CS48",
+   "rule": "5.9 settled, counted",
+   "check": "CS49",
+   "role": "fall",
+   "base": "CS48",
+   "expect": "records=valid,valid;set=valid",
+   "resign": false,
+   "source": "M CS48 L2828; R L368-372"
+  },
+  {
+   "id": "SETTLED-gegen-CS49",
+   "rule": "5.9 settled, counted",
+   "check": "CS49",
+   "role": "gegenfall",
+   "base": "CS49",
+   "expect": "records=valid,valid;set=malformed:consumption-set-settled-uncounted",
+   "resign": false,
+   "source": "M CS49 L2851; R L371-372"
+  },
+  {
+   "id": "ZERO-fall-CS50",
+   "rule": "5.9 zero settlement",
+   "check": "CS52",
+   "role": "fall",
+   "base": "CS50",
+   "expect": "valid",
+   "resign": false,
+   "source": "M CS50 L2876; R L375-382"
+  },
+  {
+   "id": "ZERO-gegen-CS52",
+   "rule": "5.9 zero settlement",
+   "check": "CS52",
+   "role": "gegenfall",
+   "base": "CS52",
+   "expect": "malformed:consumption-value-invalid",
+   "resign": false,
+   "source": "M CS52 L2912; R L380-382"
+  },
+  {
+   "id": "ZERO-fall-CS54",
+   "rule": "5.9 zero settlement hold",
+   "check": "CS53",
+   "role": "fall",
+   "base": "CS54",
+   "expect": "records=valid,valid;set=valid",
+   "resign": false,
+   "source": "M CS54 L2955; R L383-384"
+  },
+  {
+   "id": "ZERO-gegen-CS53",
+   "rule": "5.9 zero settlement hold",
+   "check": "CS53",
+   "role": "gegenfall",
+   "base": "CS53",
+   "expect": "records=valid,valid;set=malformed:consumption-set-release-unshown",
+   "resign": false,
+   "source": "M CS53 L2930; R L383-386"
+  },
+  {
+   "id": "HELD-fall-CS41",
+   "rule": "5.9 held entries",
+   "check": "X6",
+   "role": "fall",
+   "base": "CS41",
+   "expect": "valid",
+   "resign": false,
+   "source": "held entry with payee; C4 L24"
+  },
+  {
+   "id": "HELD-fall-CS50",
+   "rule": "5.9 held entries",
+   "check": "X6",
+   "role": "fall",
+   "base": "CS50",
+   "expect": "valid",
+   "resign": false,
+   "source": "held entry with deadline; R L380-382"
+  },
+  {
+   "id": "HELD-gegen-X6",
+   "rule": "5.9 held entries",
+   "check": "X6",
+   "role": "gegenfall",
+   "base": "X6",
+   "expect": "malformed:consumption-malformed",
+   "resign": false,
+   "source": "M X6 L3846"
+  }
+ ]
+}

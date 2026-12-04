@@ -1,0 +1,6 @@
+# Probes of the two open findings in his results mail of 23 November 2026 (rows 10 and 11 of his RULES_MINUS04.md); exit 0 when both are observed, 2 when one is not.
+# command: venv/bin/python -I adapters/b7n0de_verifiers_adapter.py records/b7n0de-verifiers <bare clone of probityai/agent-evidence-vectors holding 33398917a91d1057765a3a970203f24f0d0def48> --probes
+probe -03	unread predicate member added and re-signed over RFC 8785 bytes	valid with the value 1: 49 records	valid with the value 0.5: 49 records
+probe minus04	unread predicate member added and re-signed over RFC 8785 bytes	valid with the value 1: 53 records	valid with the value 0.5: 53 records
+probe -03	set with records null	run_aar exit 1	TypeError: 'NoneType' object is not iterable
+probe minus04	set with records null	run_aar exit 1	TypeError: 'NoneType' object is not iterable
