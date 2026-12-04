@@ -443,14 +443,13 @@ jobs:
       - name: The pinned reader's answer on the packet's records equals the recorded run
         run: python -I adapters/proofable_reader_cell.py ../proofable-docs | diff adapters/proofable-reader-cell-run.txt -
   # Row 28: Konrad Gruszka's two verifiers (retained source, run by his own runner) on the pinned
-  # agent-evidence-vectors corpora, then the audit-record verifier through the external-verifier contract of
-  # the open pull request 575. Each run must equal the committed one; one changed signature character must
+  # agent-evidence-vectors corpora at v0.38.0, then the audit-record verifier through that release's
+  # external-verifier contract. Each run must equal the committed one; one changed signature character must
   # turn his verdict from valid to malformed (exit 1, comparison failed as it must).
   b7n0de-verifiers:
     runs-on: ubuntu-latest
     env:
-      VECTORS_COMMIT: 250de75575a945d00211415d7af41894d15427fa
-      PR575_COMMIT: 34704695b763814f2f56d7926939131553465208
+      VECTORS_COMMIT: 33398917a91d1057765a3a970203f24f0d0def48
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -460,9 +459,7 @@ jobs:
       - name: Fetch the pinned corpora and the contract runner
         run: |
           git clone -q --bare https://github.com/probityai/agent-evidence-vectors "$RUNNER_TEMP/aev.git"
-          git -C "$RUNNER_TEMP/aev.git" cat-file -e "$VECTORS_COMMIT^{commit}"
-          git -C "$RUNNER_TEMP/aev.git" fetch -q origin "$PR575_COMMIT"
-          git -C "$RUNNER_TEMP/aev.git" worktree add -q "$RUNNER_TEMP/pr575" "$PR575_COMMIT"
+          git -C "$RUNNER_TEMP/aev.git" worktree add -q "$RUNNER_TEMP/v038" "$VECTORS_COMMIT"
       - name: His runner's verdicts on the corpus members equal the recorded run
         run: python -I adapters/b7n0de_verifiers_adapter.py records/b7n0de-verifiers "$RUNNER_TEMP/aev.git" | diff <(tail -n +3 adapters/b7n0de-verifiers-run.txt) -
       - name: One changed signature character turns his verdict
@@ -472,11 +469,13 @@ jobs:
           test "$rc" = 1
           diff <(tail -n +3 adapters/b7n0de-verifiers-mutation-run.txt) "$RUNNER_TEMP/mut.txt"
       # No -I on the runner: it takes the agent_evidence_vectors of its own checkout from the script directory,
-      # which -I would drop in favour of the pinned release in site-packages (that release lacks the PR 575 modules).
+      # which -I would drop in favour of the pinned release in site-packages.
+      - name: The probes of the two open findings equal the recorded run
+        run: python -I adapters/b7n0de_verifiers_adapter.py records/b7n0de-verifiers "$RUNNER_TEMP/aev.git" --probes | diff <(tail -n +3 adapters/b7n0de-verifiers-probes-run.txt) -
       - name: The contract run equals the recorded run
         run: |
           rc=0
-          (cd records/b7n0de-verifiers && python "$RUNNER_TEMP/pr575/packaging/run_vectors.py" --vectors "$RUNNER_TEMP/pr575/corpora/vectors-agent-audit-record" --verifier "python -I contract-adapter/contract_adapter.py audit-record/agent_evidence_01/tools" --report "$RUNNER_TEMP/contract-report.json") > "$RUNNER_TEMP/contract.txt" || rc=$?
+          (cd records/b7n0de-verifiers && python "$RUNNER_TEMP/v038/packaging/run_vectors.py" --vectors "$RUNNER_TEMP/v038/corpora/vectors-agent-audit-record" --verifier "python -I contract-adapter/contract_adapter.py audit-record/agent_evidence_01/tools" --report "$RUNNER_TEMP/contract-report.json") > "$RUNNER_TEMP/contract.txt" || rc=$?
           test "$rc" = 1
           # the runner echoes the verifier command; the recorded run was made from a venv
           diff <(tail -n +5 adapters/b7n0de-contract-run.txt) <(sed 's#^\(agent-audit-record-conformance: \)python #\1venv/bin/python #' "$RUNNER_TEMP/contract.txt")

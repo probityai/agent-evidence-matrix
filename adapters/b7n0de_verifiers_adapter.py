@@ -17,9 +17,9 @@ the clone is not touched) and prints his verdict on the record before and after.
 verdict from valid to malformed is a broken comparison, and a missing record is a setup error.
 
 --probes replays the two defects his mail of 23 November 2026 reports in both profiles, so that a verdict match
-is not read as more than it is. First, each integer of each valid record is written with a fraction in turn (-04
-calls that malformed) and the record re-signed with a key made for this run; the same record re-signed unchanged
-is the control. Second, a set whose `records` member is null is given to his runner.
+is not read as more than it is. First, a predicate member that no check reads is added to each valid record with the value 0.5
+(-04 calls a number written with a fraction malformed; row 10 of his RULES_MINUS04.md) and the record is re-signed over
+its RFC 8785 bytes with a key made for this run; the same member with the value 1 is the control. Second, a set whose `records` member is null is given to his runner.
 
 The manifest revision is the `draftRevision` label of the member, which is how a difference under -03 is told apart
 from a failure against -03: a member that names -04 expects a rule -03 may not state.
@@ -111,26 +111,21 @@ def probes(src: str, clone: str, commit: str, corpus: str) -> int:
                   "signatures": [{"keyid": keyid, "sig": base64.b64encode(key.sign(pae)).decode()}]}
         return A.verify_record(signed, {keyid: key.public_key()})["verdict"]
 
+    import rfc8785
     failed = False
     for profile, on in (("-03", False), ("minus04", True)):
         A.MINUS04 = on
-        controls = tried = 0
-        accepted: dict[str, int] = {}
+        count = {"1": 0, "0.5": 0}
         for _, env in records:
-            payload = base64.b64decode(env["payload"])
-            if verdict(env, payload) != "valid":
+            statement = json.loads(base64.b64decode(env["payload"]))
+            if verdict(env, base64.b64decode(env["payload"])) != "valid":
                 continue
-            controls += 1
-            for number in re.finditer(rb'"([A-Za-z0-9_]+)":(\d+)(?=[,}])', payload):
-                tried += 1
-                body = payload[:number.end()] + b".0" + payload[number.end():]
-                if verdict(env, body) == "valid":
-                    name = number.group(1).decode()
-                    accepted[name] = accepted.get(name, 0) + 1
-        members = " ".join(f"{name}:{count}" for name, count in sorted(accepted.items())) or "none"
-        print(f"probe {profile}\trecords valid when re-signed unchanged {controls} of {len(records)}"
-              f"\tintegers rewritten with a fraction {tried}\tstill valid {sum(accepted.values())}\t{members}")
-        failed = failed or not controls or not accepted
+            for text, value in (("1", 1), ("0.5", 0.5)):
+                statement["predicate"]["zzProbe"] = value
+                count[text] += verdict(env, rfc8785.dumps(statement)) == "valid"
+        print(f"probe {profile}\tunread predicate member added and re-signed over RFC 8785 bytes"
+              f"\tvalid with the value 1: {count['1']} records\tvalid with the value 0.5: {count['0.5']} records")
+        failed = failed or not count["0.5"]
     # tools/run_aar.py reads a set as `obj.get("records", [])`; a null member reaches the loop as None.
     run_aar = os.path.join(tools, "run_aar.py")
     with tempfile.TemporaryDirectory() as top:
