@@ -4,6 +4,7 @@
   "public_key_raw": "bfe07446773cb19de0699bc782ed8e3df489ea9e006dfeffbc11da3b12544771",
   "pem": "records/pria-reference/issuer-ed25519.pub.pem",
   "pem_sha256": "d56e2e44d1e4166af82ae9936b4dd186b4462710fa100dfe3cc1325ac16fb1db",
+  "pem_git_blob": "6dcb1417047beae5dbe6f3857c9005312b2cabb6",
   "source_url": "https://github.com/Laurent-Lemonnier/dps-scitt-decision-layer/blob/00d748a63d96b13905dafb4100fb694c0715469f/interop/one-chain/registration/issuer-ed25519.pub.pem",
   "source_commit": "00d748a63d96b13905dafb4100fb694c0715469f",
   "source_note": "The issuer key named in interop/one-chain/registration/README.md of the same commit; the same blob at 615c0e07039fab5503feed330bf3ff4f1f5ef68e and e444fffb5a6488e9898061bc02c3c52ebdbf97b8.",

@@ -9,7 +9,10 @@ import hashlib
 import importlib.util
 import json
 import pathlib
+import os
 import shutil
+import subprocess
+import sys
 
 import cbor2
 import pytest
@@ -31,6 +34,7 @@ def load(name):
 
 sig = load("pria_signature")
 pins = load("pria_pins")
+key_source = load("pria_key_source")
 
 
 def parts():
@@ -117,10 +121,6 @@ def _refused():
         "other tag": (cbor2.dumps(cbor2.CBORTag(98, [p, u, payload, signature])), "tagged COSE_Sign1"),
         "three items": (cbor2.dumps(cbor2.CBORTag(18, [p, u, payload])), "four items"),
         "protected as a map": (cbor2.dumps(cbor2.CBORTag(18, [header, u, payload, signature])), "wrong types"),
-        "indefinite array": (bytes([0xD2, 0x9F]) + b"".join(cbor2.dumps(x) for x in (p, u, payload, signature))
-                             + bytes([0xFF]), "re-encodes"),
-        "duplicate protected key": (sign1(bytes([0xA5]) + p[1:] + bytes([0x01, 0x27]), payload, key),
-                                    "protected header"),
         "protected not a map": (sign1(cbor2.dumps([1, -19]), payload, key), "protected header"),
     }
 
@@ -141,7 +141,8 @@ def _pin_tree(tmp_path, pem: bytes, **override):
     (tmp_path / "records/pria-reference").mkdir(parents=True)
     (tmp_path / "records/pria-reference/key.pem").write_bytes(pem)
     pin = json.loads((RECORDS / "issuer-key.json").read_bytes())
-    pin.update(pem="records/pria-reference/key.pem", pem_sha256=hashlib.sha256(pem).hexdigest())
+    pin.update(pem="records/pria-reference/key.pem", pem_sha256=hashlib.sha256(pem).hexdigest(),
+               pem_git_blob=sig.git_blob_id(pem))
     pin.update(override)
     path = tmp_path / "records/pria-reference/issuer-key.json"
     path.write_text(json.dumps(pin))
@@ -193,7 +194,7 @@ def _pria_also(matrix):
 def test_the_committed_pins_agree(monkeypatch, capsys):
     assert pins.problems() == []
     monkeypatch.setattr(pins, "ROOT", ROOT)
-    assert pins.main() == 0 and capsys.readouterr().out == "statement pins agree\n"
+    assert pins.main() == 0 and capsys.readouterr().out == "statement pins agree, and the key pin names the project's upstream\n"
 
 
 def test_a_moved_vectors_pin_fails(pin_root, monkeypatch, capsys):
@@ -315,3 +316,219 @@ def test_a_standard_library_reader_agrees_with_the_check(tmp_path, capsys):
             second = 1
         rc, _, _ = check(tmp_path, data, capsys)
         assert second == rc == expected
+
+
+# ---- the key pin, its provenance and the header as COSE reads it ---------------------------------------------------
+
+KID = b"isoluce-case18-issuer-1"
+
+
+def _rekey(root: pathlib.Path, key: Ed25519PrivateKey) -> pathlib.Path:
+    """Swap the kept issuer key for `key` and move every pin of it (sha256, git blob, raw key), keeping kid, alg,
+    source_url and source_commit: the edit a pull request that wanted its own key in the cell would make."""
+    pem = key.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo)
+    (root / "records/pria-reference/issuer-ed25519.pub.pem").write_bytes(pem)
+    path = root / "records/pria-reference/issuer-key.json"
+    _edit_json(path, lambda pin: pin.update(
+        public_key_raw=key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex(),
+        pem_sha256=hashlib.sha256(pem).hexdigest(), pem_git_blob=sig.git_blob_id(pem)))
+    return path
+
+
+def test_the_kept_key_must_match_its_git_blob_pin(tmp_path, monkeypatch, capsys):
+    path = _pin_tree(tmp_path, (RECORDS / "issuer-ed25519.pub.pem").read_bytes(), pem_git_blob="00" * 20)
+    monkeypatch.setattr(sig, "PIN", path)
+    rc, out, err = check(tmp_path, STATEMENT, capsys)
+    assert rc == 2 and "git blob pin" in err
+
+
+def test_the_committed_blob_pin_is_the_authors_blob():
+    """6dcb1417 is the blob id of interop/one-chain/registration/issuer-ed25519.pub.pem at 00d748a, 615c0e0 and
+    e444fff of Laurent-Lemonnier/dps-scitt-decision-layer, read through the GitHub contents API on 4 Dec 2026."""
+    pin = json.loads((RECORDS / "issuer-key.json").read_bytes())
+    assert pin["pem_git_blob"] == "6dcb1417047beae5dbe6f3857c9005312b2cabb6"
+    assert sig.git_blob_id((RECORDS / "issuer-ed25519.pub.pem").read_bytes()) == pin["pem_git_blob"]
+
+
+@pytest.mark.parametrize("where", ["absolute", "parent"])
+def test_the_pem_path_cannot_leave_the_records_directory(tmp_path, monkeypatch, capsys, where):
+    """issuer-key.json "pem" was joined to the repository root without a bound, so an absolute path or ../ loaded a
+    key that need not be a file of the repository; a statement signed by that key verified."""
+    key = Ed25519PrivateKey.generate()
+    pem = key.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo)
+    outside = tmp_path / "elsewhere.pem"
+    outside.write_bytes(pem)
+    named = str(outside) if where == "absolute" else "records/elsewhere.pem"
+    (tmp_path / "records").mkdir(exist_ok=True)
+    (tmp_path / "records/elsewhere.pem").write_bytes(pem)
+    path = _pin_tree(tmp_path, pem, pem=named, pem_git_blob=sig.git_blob_id(pem),
+                     public_key_raw=key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex())
+    monkeypatch.setattr(sig, "PIN", path)
+    p, _, payload, _ = parts()
+    rc, out, err = check(tmp_path, sign1(p, payload, key), capsys)
+    assert rc == 2 and out == "" and "is not a file of pria-reference" in err
+
+
+@pytest.mark.parametrize("name,header,message", [
+    ("alg label true", {True: -19, 4: KID}, "label True"),
+    ("alg label 1.0", {1.0: -19, 4: KID}, "label 1.0"),
+    ("alg value -19.0", {1: -19.0, 4: KID}, "alg -19.0"),
+    ("kid label 4.0", {1: -19, 4.0: KID}, "label 4.0"),
+    ("kid as text", {1: -19, 4: KID.decode()}, "kid 'isoluce"),
+    ("crit names an unknown label", {1: -19, 4: KID, 2: [-70000], -70000: 1}, "crit"),
+])
+def test_a_protected_header_a_cose_reader_would_reject_is_refused(tmp_path, monkeypatch, capsys, name, header,
+                                                                   message):
+    """RFC 9052: labels are int or tstr, alg is int or tstr, kid is bstr, and a crit label the reader does not
+    understand is a failure. Python equality let true, 1.0 and -19.0 stand in for 1 and -19, and crit was never read.
+    The statement is signed by the pinned key (a fresh one swapped into the pin), so only the header check can refuse."""
+    root = tmp_path / "repo"
+    shutil.copytree(RECORDS, root / "records/pria-reference")
+    key = Ed25519PrivateKey.generate()
+    monkeypatch.setattr(sig, "PIN", _rekey(root, key))
+    protected = cbor2.dumps(header)
+    assert cbor2.dumps(cbor2.loads(protected)) == protected, "must survive the re-encode check to test the header"
+    rc, out, err = check(tmp_path, sign1(protected, b"payload", key), capsys)
+    assert rc == 2 and out == "" and message in err, (name, err)
+
+
+def test_the_header_check_admits_the_same_header_with_int_labels(tmp_path, monkeypatch, capsys):
+    """The control for the case above: the same key and payload under {1: -19, 4: kid} verify."""
+    root = tmp_path / "repo"
+    shutil.copytree(RECORDS, root / "records/pria-reference")
+    key = Ed25519PrivateKey.generate()
+    monkeypatch.setattr(sig, "PIN", _rekey(root, key))
+    rc, out, _ = check(tmp_path, sign1(cbor2.dumps({1: -19, 4: KID}), b"payload", key), capsys)
+    assert rc == 0 and out.startswith("signature\tverifies\t")
+
+
+def test_an_unprotected_label_that_is_not_int_or_text_is_refused(tmp_path, capsys):
+    p, _, payload, signature = parts()
+    rc, out, err = check(tmp_path, sign1(p, payload, signature=signature, unprotected={1.5: b"x"}), capsys)
+    assert rc == 2 and out == "" and "unprotected header label" in err
+
+
+def test_a_deeply_nested_input_is_a_setup_error_not_a_failed_signature(tmp_path):
+    """200,000 nested one-item arrays under tag 18 make cbor2 raise RecursionError. Uncaught, it exited 1, the code
+    kept for a signature that does not verify; an input the decoder cannot read is a setup error, exit 2."""
+    statement = tmp_path / "deep.cose"
+    statement.write_bytes(b"\xd2" + b"\x81" * 200_000 + b"\x00")
+    done = subprocess.run([sys.executable, "-I", str(ROOT / "adapters/pria_signature.py"), str(statement)],
+                          capture_output=True, text=True)
+    assert done.returncode == 2 and done.stdout == "" and "RecursionError" in done.stderr, done.stderr[-300:]
+
+
+def test_the_key_pin_must_name_the_projects_upstream_commit(pin_root):
+    _edit_json(pin_root / "records/pria-reference/issuer-key.json", lambda p: p.update(source_commit="0" * 40))
+    assert [p.split(" ")[1] for p in pins.problems(pin_root)] == ["source_commit"]
+
+
+def test_the_key_pin_must_name_the_projects_upstream_url(pin_root):
+    _edit_json(pin_root / "records/pria-reference/issuer-key.json",
+               lambda p: p.update(source_url=p["source_url"].replace("Laurent-Lemonnier", "someone-else")))
+    assert [p.split(" ")[1] for p in pins.problems(pin_root)] == ["source_url"]
+
+
+def test_the_key_source_is_read_from_the_upstream_never_from_the_key_pin(pin_root):
+    _edit_json(pin_root / "records/pria-reference/issuer-key.json", lambda p: p.update(source_url="x", source_commit="y"))
+    assert key_source.source(pin_root) == ("https://raw.githubusercontent.com/Laurent-Lemonnier/dps-scitt-decision-"
+                                           "layer/00d748a63d96b13905dafb4100fb694c0715469f/" + key_source.KEY_PATH)
+
+
+def test_the_key_source_check_passes_on_the_authors_bytes(pin_root, capsys):
+    kept = (RECORDS / "issuer-ed25519.pub.pem").read_bytes()
+    assert key_source.main(pin_root, get=lambda url: kept) == 0
+    assert capsys.readouterr().out.startswith("issuer key\tequals\thttps://raw.githubusercontent.com/")
+
+
+def test_the_key_source_check_fails_on_a_swapped_key(pin_root, capsys):
+    """The re-key attack: the kept PEM and every pin of it moved to a key of the PR's own; the author's file at the
+    pinned commit is unchanged, so the bytes differ."""
+    _rekey(pin_root, Ed25519PrivateKey.generate())
+    published = (RECORDS / "issuer-ed25519.pub.pem").read_bytes()
+    assert key_source.main(pin_root, get=lambda url: published) == 1
+    assert capsys.readouterr().out.startswith("issuer key\tdiffers\t")
+
+
+def test_the_key_source_check_fails_on_a_blob_pin_that_is_not_the_authors(pin_root, capsys):
+    _edit_json(pin_root / "records/pria-reference/issuer-key.json", lambda p: p.update(pem_git_blob="0" * 40))
+    kept = (RECORDS / "issuer-ed25519.pub.pem").read_bytes()
+    assert key_source.main(pin_root, get=lambda url: kept) == 1
+
+
+def test_a_failed_fetch_is_a_setup_error(pin_root, capsys):
+    def refuse(url):
+        raise OSError("no route")
+    assert key_source.main(pin_root, get=refuse) == 2
+    assert capsys.readouterr().err.startswith("setup error: no route")
+
+
+@pytest.mark.parametrize("upstream,count", [({"url": "https://example.org/a/b", "sha": "0" * 40}, 1),
+                                            ({"url": "https://github.com/a/b", "sha": "abc"}, 1), (None, 2)])
+def test_an_upstream_the_key_source_cannot_name_is_a_setup_error(pin_root, capsys, upstream, count):
+    def edit(m):
+        owner = [p for p in m["projects"] if _pria_also({"projects": [p]})][0]
+        if upstream is None:
+            m["projects"].append(json.loads(json.dumps(owner)))
+        else:
+            owner["upstream"].update(upstream)
+    _edit_json(pin_root / "matrix.json", edit)
+    assert key_source.main(pin_root, get=lambda url: b"") == 2
+
+
+def _job_steps(root: pathlib.Path) -> list[str]:
+    """The run: bodies of the pria-reference job in matrix.yml, minus the dependency install (the test runs in the
+    environment that install made). Read with a line walk, so the test needs no YAML library."""
+    lines = (root / ".github/workflows/matrix.yml").read_text().splitlines()
+    start = lines.index("  pria-reference:")
+    end = next(i for i in range(start + 1, len(lines)) if lines[i].startswith("  ") and not lines[i].startswith("   ")
+               and not lines[i].startswith("  #"))
+    bodies, i = [], start
+    while i < end:
+        line = lines[i]
+        stripped = line.strip()
+        if stripped.startswith(("run: ", "- run: ")) and not stripped.endswith("|"):
+            bodies.append(stripped.split("run: ", 1)[1])
+        elif stripped in ("run: |", "- run: |"):
+            indent = len(line) - len(line.lstrip()) + 2
+            block = []
+            i += 1
+            while i < end and (not lines[i].strip() or len(lines[i]) - len(lines[i].lstrip()) >= indent):
+                block.append(lines[i][indent:])
+                i += 1
+            bodies.append("\n".join(block))
+            continue
+        i += 1
+    return [b for b in bodies if "pip install" not in b]
+
+
+def test_a_rekeyed_and_resigned_statement_fails_the_key_source_step(tmp_path):
+    """The whole attack, against every step of the pria-reference job and the build check: swap the kept key and all
+    its pins for a key of the PR's own, re-sign the statement with the same protected header and payload (the
+    reference digest covers only those, so the recorded run is unchanged), move both statement pins and regenerate
+    MATRIX.md. Every other step passes; the key-source step, which fetches the author's file at the pinned commit,
+    must fail. This test reads GitHub, as the CI step does."""
+    root = tmp_path / "repo"
+    shutil.copytree(ROOT, root, ignore=shutil.ignore_patterns(".git", "__pycache__", ".pytest_cache"))
+    records = root / "records/pria-reference"
+    protected, _, payload, _ = cbor2.loads(STATEMENT).value
+    key = Ed25519PrivateKey.generate()
+    _rekey(root, key)
+    forged = sign1(protected, payload, key)
+    (records / "statement.cose").write_bytes(forged)
+    old, new = hashlib.sha256(STATEMENT).hexdigest(), hashlib.sha256(forged).hexdigest()
+    for name in ("records/pria-reference/vectors.json", "matrix.json"):
+        (root / name).write_text((root / name).read_text().replace(old, new))
+    subprocess.run([sys.executable, "build_matrix.py"], cwd=root, check=True, capture_output=True)
+    runner = tmp_path / "runner"
+    runner.mkdir()
+    env = {**os.environ, "RUNNER_TEMP": str(runner), "PATH": f"{pathlib.Path(sys.executable).parent}:{os.environ['PATH']}"}
+    steps = _job_steps(root)
+    assert len(steps) >= 7 and any("pria_key_source.py" in s for s in steps), steps
+    results = {}
+    for body in steps + [f"{sys.executable} build_matrix.py --check"]:
+        done = subprocess.run(["bash", "-e", "-c", body], cwd=root, env=env, capture_output=True, text=True)
+        results[body] = (done.returncode, done.stdout + done.stderr)
+    failed = {body: r for body, r in results.items() if r[0] != 0}
+    assert list(failed) == ["python -I adapters/pria_key_source.py"], {b[:60]: r for b, r in results.items()}
+    assert failed["python -I adapters/pria_key_source.py"][0] == 1

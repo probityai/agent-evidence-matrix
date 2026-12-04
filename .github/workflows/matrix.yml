@@ -367,7 +367,9 @@ jobs:
   # recorded runs, and a statement with one byte changed must be refused as a setup error (exit 2), not scored.
   # The replay compares digests only, so pria_signature.py verifies the statement's Ed25519 signature under the issuer
   # key pinned in records/pria-reference/issuer-key.json; an all-zero or one-byte-changed signature must fail (exit 1).
-  # pria_pins.py fails when the statement pin in vectors.json, the one in matrix.json and the kept bytes differ.
+  # pria_pins.py fails when the statement pin in vectors.json, the one in matrix.json and the kept bytes differ, or when
+  # the key pin names a source other than the project's upstream url and sha. pria_key_source.py fetches the key file at
+  # that commit and requires it to equal the kept key, so a key swapped in this repository fails here.
   pria-reference:
     runs-on: ubuntu-latest
     steps:
@@ -378,6 +380,8 @@ jobs:
       - run: pip install --require-hashes -r requirements.txt
       - name: The statement pins in vectors.json and matrix.json equal the kept bytes
         run: python -I adapters/pria_pins.py
+      - name: The kept issuer key is the file the author's repository holds at the pinned commit
+        run: python -I adapters/pria_key_source.py
       - name: The statement's signature verifies under the pinned issuer key
         run: python -I adapters/pria_signature.py records/pria-reference/statement.cose | diff adapters/pria-signature-run.txt -
       - name: An all-zero or one-byte-changed signature fails the signature check
