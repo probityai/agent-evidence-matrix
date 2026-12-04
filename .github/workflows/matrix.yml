@@ -369,7 +369,10 @@ jobs:
   # key pinned in records/pria-reference/issuer-key.json; an all-zero or one-byte-changed signature must fail (exit 1).
   # pria_pins.py fails when the statement pin in vectors.json, the one in matrix.json and the kept bytes differ, or when
   # the key pin names a source other than the project's upstream url and sha. pria_key_source.py fetches the key file at
-  # that commit and requires it to equal the kept key, so a key swapped in this repository fails here.
+  # that commit and requires it to equal the kept key, so a key swapped without moving that pin fails here. This job runs
+  # the pull request's own code on its own matrix.json, so it catches a mistake, not an edit of both: intake.yml, run
+  # from the base branch, refuses a change to a project of matrix.json or to a file under records/ unless a maintainer
+  # makes it.
   pria-reference:
     runs-on: ubuntu-latest
     steps:

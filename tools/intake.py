@@ -12,6 +12,9 @@ commit pushed to a maintainer's branch by someone else is judged as theirs.
 Refusals:
 - the author is on the held list;
 - a non-maintainer changes reviews.json;
+- a non-maintainer changes, removes or renames a file under records/ that the base branch holds: those are the kept
+  bytes a reviewed row is read from (the PRIA statement, its issuer key and their pins among them), and the checks
+  that compare them with their pins run from the pull request's own workflow, which the pull request can edit;
 - a non-maintainer adds, changes or removes a project in matrix.json (a row lands after its review), or changes
   any other field of matrix.json (the reader, the verdict vocabulary, the count), which every row is read under;
 - matrix.json lists a project with no id or one id twice (either copy could be the row that lands);
@@ -36,6 +39,8 @@ import unicodedata
 import urllib.parse
 
 MAINTAINER = ("admin", "maintain", "write")
+# Kept bytes of reviewed rows. A file the pull request adds here is a new row's, which lands after its review.
+RECORDS = "records/"
 # The labelling a contradicted cell carries: where the divergence sits and the revision it was judged against.
 LABELS = ("basis", "divergence_in", "declared_revision")
 
@@ -144,6 +149,9 @@ def refusals(files, base, head, author, maintainer, held_logins, held_owners) ->
         out.append("this account's rows are held for maintainer review; a maintainer will follow up")
     if "reviews.json" in files and not maintainer:
         out.append("reviews.json is written by maintainers only")
+    kept = sorted(f for f, status in files.items() if f.startswith(RECORDS) and status != "added")
+    if kept and not maintainer:
+        out.append(f"files {kept} are kept bytes a reviewed row is read from; a maintainer changes them")
     if "matrix.json" in files:
         before = {p.get("id"): p for p in (base or {}).get("projects", [])}
         after = {p.get("id"): p for p in (head or {}).get("projects", [])}

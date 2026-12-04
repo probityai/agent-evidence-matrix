@@ -7,6 +7,11 @@ change to the kept key would edit too), fetches interop/one-chain/registration/i
 and requires its bytes to equal the kept file and its git blob id to equal the pin. A commit-addressed file does not
 change, so a difference means the kept key is not the author's.
 
+This runs as the pull request's own code on the pull request's own matrix.json, so it catches a kept key that drifted
+from its pin, not a pull request that edits the upstream entry and the key together. That edit is refused by
+tools/intake.py, which runs from the base branch and lets only a maintainer change a project of matrix.json or a file
+under records/.
+
 Exit 0: the bytes are equal. Exit 1: they differ. Exit 2: setup error (a file or field missing, an upstream that is not
 a GitHub repository, or a fetch that failed).
 """

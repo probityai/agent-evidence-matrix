@@ -228,3 +228,55 @@ def test_labels_that_name_a_held_owner_are_refused():
     named = labelled(row, **{**LABELS, "basis": "see https://github.com/heldowner/x/issues/1"})
     out = intake.refusals({"matrix.json": "modified"}, {"projects": [row]}, {"projects": [named]}, "m", True, set(), HELD)
     assert out == ["project 1 is held for maintainer review"]
+
+
+PEM = "records/pria-reference/issuer-ed25519.pub.pem"
+KEY_PIN = "records/pria-reference/issuer-key.json"
+REFUSED_KEPT = "are kept bytes a reviewed row is read from; a maintainer changes them"
+
+
+def test_a_non_maintainer_may_not_swap_the_kept_key_and_move_the_upstream_pin_to_match():
+    """The pria-reference job fetches the key at the upstream commit this pull request's matrix.json names, and the
+    job is this pull request's code. A pull request that edits the upstream entry, the key and its pin together passes
+    that job, so the gate, which runs from the base branch, refuses each part."""
+    base = {"projects": [proj(4, url="https://github.com/author/repo")]}
+    moved = proj(4, url="https://github.com/attacker/repo")
+    moved["upstream"]["sha"] = "b" * 40
+    files = {"matrix.json": "modified", PEM: "modified", KEY_PIN: "modified"}
+    out = intake.refusals(files, base, {"projects": [moved]}, "outsider", False, set(), HELD)
+    assert out == [f"files {[PEM, KEY_PIN]!r} " + REFUSED_KEPT,
+                   "projects [4] change a reviewed row; a maintainer records the review"]
+
+
+@pytest.mark.parametrize("status", ["modified", "removed", "renamed", "renamed-from", "changed"])
+@pytest.mark.parametrize("name", [PEM, KEY_PIN, "records/pria-reference/statement.cose",
+                                  "records/pria-reference/vectors.json", "records/atx/baseline-valid.json"])
+def test_a_non_maintainer_may_not_change_any_kept_record_alone(name, status):
+    out = intake.refusals({name: status}, None, None, "outsider", False, set(), HELD)
+    assert out == [f"files {[name]!r} " + REFUSED_KEPT]
+
+
+def test_a_new_record_and_files_outside_records_are_not_refused():
+    files = {"records/newrow/case.json": "added", "adapters/records/x.py": "modified", "docs/records/a.md": "modified"}
+    assert intake.refusals(files, None, None, "outsider", False, set(), HELD) == []
+
+
+def test_a_maintainer_may_change_kept_records():
+    files = {PEM: "modified", KEY_PIN: "modified", "records/pria-reference/statement.cose": "removed"}
+    assert intake.refusals(files, None, None, "maint", True, set(), HELD) == []
+
+
+def test_the_gate_refuses_a_kept_record_change_end_to_end(monkeypatch, capsys):
+    def fake(*args):
+        path = args[-1]
+        if "--paginate" in args:
+            return json.dumps({"f": PEM, "s": "modified", "p": None}) + "\n"
+        if path.endswith("/permission"):
+            return json.dumps({"permission": "read"})
+        return json.dumps({"changed_files": 1})
+    monkeypatch.setattr(intake, "gh", fake)
+    for k, v in {"REPO": "o/r", "PR": "1", "AUTHOR": "outsider", "SENDER": "outsider", "BASE_SHA": "b",
+                 "HEAD_REPO": "o/r", "HEAD_SHA": "h"}.items():
+        monkeypatch.setenv(k, v)
+    assert intake.main() == 1
+    assert f"::error::files {[PEM]!r} " + REFUSED_KEPT in capsys.readouterr().out

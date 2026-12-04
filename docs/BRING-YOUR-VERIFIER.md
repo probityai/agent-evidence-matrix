@@ -40,4 +40,4 @@ A contradicted cell names its basis (defect, adapter, upstream-moved, revision-s
 
 ## The review gate
 
-The `intake` check refuses a pull request from someone who is not a maintainer when it adds or changes a row. That is by design: a row lands only after a maintainer replays it and records the review in `reviews.json`. An author-run row says so in `independence`. A project far below the size line the matrix cites at is not named; its cells keep their verdict and failure class under `withheld` (the reason and the SHA-256 of each input), with no upstream URL.
+The `intake` check refuses a pull request from someone who is not a maintainer when it adds or changes a row, or changes a file under `records/` that main already holds (a new row may add its own files there). That is by design: a row lands only after a maintainer replays it and records the review in `reviews.json`. An author-run row says so in `independence`. A project far below the size line the matrix cites at is not named; its cells keep their verdict and failure class under `withheld` (the reason and the SHA-256 of each input), with no upstream URL.
