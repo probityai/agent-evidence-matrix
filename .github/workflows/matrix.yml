@@ -480,3 +480,28 @@ jobs:
           test "$rc" = 1
           # the runner echoes the verifier command; the recorded run was made from a venv
           diff <(tail -n +5 adapters/b7n0de-contract-run.txt) <(sed 's#^\(agent-audit-record-conformance: \)python #\1venv/bin/python #' "$RUNNER_TEMP/contract.txt")
+  # MolTrust's reporting-format reader at its pinned commit over the section 10 selection of the two corpus
+  # tags its cell names. The adapter exits 1 (members differ or are left open); the output must equal the run.
+  moltrust-w3c-report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Replay and compare with the recorded run
+        run: |
+          git clone -q https://github.com/MoltyCel/reporting-format-v01-reader ../moltrust-reader
+          git -C ../moltrust-reader checkout -q 70af4c469e38bbc8e590e3b19910658a5ef6b04b
+          run=adapters/moltrust-w3c-report-run.txt
+          head -3 "$run" > "$RUNNER_TEMP/run.txt"
+          for tag in v0.38.0 v0.39.0; do
+            git clone -q --depth 1 --branch "$tag" https://github.com/probityai/agent-evidence-vectors "../aev-$tag"
+            echo "== agent-evidence-vectors $tag ($(git -C "../aev-$tag" rev-parse HEAD))" >> "$RUNNER_TEMP/run.txt"
+            rc=0
+            python -I adapters/moltrust_w3c_report_adapter.py "../aev-$tag/corpora/vectors-w3c-report" ../moltrust-reader >> "$RUNNER_TEMP/run.txt" || rc=$?
+            test "$rc" = 1 || { echo "expected exit 1, got $rc"; exit 1; }
+            echo "rc=$rc" >> "$RUNNER_TEMP/run.txt"
+          done
+          diff "$run" "$RUNNER_TEMP/run.txt"
+
