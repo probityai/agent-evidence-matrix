@@ -4,7 +4,8 @@
 
 Written from the text of the draft alone (sha256 c5d0b74686b62b5d1fd954b2dae0cf02b402c87a06efa6fc82abf8fa847ed786).
 Every check names the section of the draft it rests on. Pinned keys and anchor trust are input from
-the caller, never taken from the record.
+the caller, never taken from the record. A second profile, minus04, off by default, adds the rules of
+revision 04; RULES_MINUS04.md names the source of each of its checks.
 
 Result per record: verdict in {valid, malformed, no-verdict}, failure = (code, section, text),
 derivedTier, and withinLimit per consumption entry.
@@ -74,6 +75,178 @@ GLOB_CHARS = set("*?[]{}")  # 5.3 (reading L-GLOB)
 HEX = {"sha256": re.compile(r"^[0-9a-f]{64}$")}
 RFC3339 = re.compile(  # applied with fullmatch, ASCII digits only
     r"([0-9]{4})-([0-9]{2})-([0-9]{2})[Tt]([0-9]{2}):([0-9]{2}):([0-9]{2})(\.[0-9]+)?([Zz]|[+-][0-9]{2}:[0-9]{2})")
+
+# ================================================================ PROFILE MINUS04, VORLÄUFIG (PROVISIONAL)
+# Rules of the rule list for revision -04 (a summary of an e-mail of 19 November 2026). The content of every
+# check below was taken from the vector repository at commit 48fc55989e272401f406b417497d95f4fc416bfe, before
+# the -04 text was published; each check names file and line there. RULES_MINUS04.md also names, for every
+# check, the section and line of the published -04 text it was compared with on 22 November 2026:
+#   P  = docs/proposals/audit-record-04-principal.md       D  = docs/proposals/audit-record-04-data-subject.md
+#   C3 = docs/proposals/audit-record-03-consumption.md     C4 = docs/proposals/audit-record-04-consumption-rows.md
+#   R  = corpora/vectors-agent-audit-record/README.md      M  = corpora/vectors-agent-audit-record/MANIFEST.json
+# The section numbers 5.2.1, 5.2.2 and 5.4 (PS3 to PS5) are those of the published -04 text.
+# MINUS04 is False by default: then every function below is skipped and the verifier is the -03 verifier.
+# CHECKS_OFF names single checks to leave out; it is used only by the separation runs (tools/minus04_cases.py).
+# RULES_MINUS04.md in the folder above lists every check identifier with its source.
+MINUS04 = False
+CHECKS_OFF = set()
+
+
+def on(cid):
+    """Whether the check with this identifier runs (all run unless a separation run leaves one out)."""
+    return cid not in CHECKS_OFF
+
+
+def _fail_if(cid, cond, code, sect, text):
+    if on(cid) and cond:
+        raise Fail(code, sect, text)
+
+
+V_AUTHMETHOD = {"none", "client_secret_post", "client_secret_basic", "client_secret_jwt", "private_key_jwt",
+                "tls_client_auth", "self_signed_tls_client_auth"}  # P L31-34
+V_SOURCE = {"jwt-access-token", "id-token", "jwt-assertion"}  # P L35-36
+PR_REQ = {"issuer", "subject", "clientId", "audience", "authMethod", "source", "tokenDigest", "issuedAt",
+          "expiresAt", "kid", "key", "keyThumbprint", "jwksDigest"}  # P L22-49
+PR_OPT = {"tenant"}  # P L22, L50
+JWK_THUMB = {"EC": ("crv", "kty", "x", "y"), "RSA": ("e", "kty", "n"), "OKP": ("crv", "kty", "x")}  # RFC 7638 3.2
+JWK_PRIVATE = {"d", "p", "q", "dp", "dq", "qi", "oth"}  # RFC 7517 / 7518 6.2.2, 6.3.2; P L44-45 "no private member"
+DS_REQ = {"scheme", "saltId", "reference", "relation", "purpose", "purposes", "purposesDigest"}  # D L27-49
+DS_OPT = {"delegateReference"}  # D L28, L40-43
+CONS_BASE = {"limitDigest", "limit", "consumed", "reserved", "requested", "held", "stateRevision"}  # -03 5.9
+CONS_OPT04 = {"supersedes", "asset", "payee", "settled"}  # C3 L13-15, C4 L24-26, R L339-363
+HELD_BASE = ("operationKey", "requestDigest", "amount")  # -03 5.9
+HELD_OPT04 = {"payee", "deadline"}  # C4 L24, R L355-356, R L380-382; M X6 L3846 refuses any other member
+SETTLED_KEYS = {"amount", "asset", "payee", "source", "transaction"}  # C4 L17-18, L24-26; R L360-361
+# CAIP-19 asset id: CAIP-2 chain id "/" asset namespace ":" asset reference, optional "/" token id.
+# Syntax read from https://raw.githubusercontent.com/ChainAgnostic/CAIPs/main/CAIPs/caip-19.md (L48-49, L76) and
+# caip-2.md (L35-36) on 2026-11-19T19:09:17Z; R L341 names CAIP-19.
+CAIP19 = re.compile(r"[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,32}/[-a-z0-9]{3,8}:[-.%a-zA-Z0-9]{1,128}(/[-.%a-zA-Z0-9]{1,78})?")
+
+
+def _b64url_nopad(b):
+    return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+
+
+def principal04(p, alg):
+    """5.2.1 (-04 text L1264-1368), content P L21-60: the authenticated principal, in the order of
+    P L56-60: members, form, subject, credential binding, validity, kid, thumbprint."""
+    if "principal" not in p:
+        return
+    pr = p["principal"]
+    sect = "5.2.1"
+    if not isinstance(pr, dict):
+        raise Fail("principal-malformed", sect, "principal not an object")
+    miss = sorted(PR_REQ - set(pr))
+    _fail_if("PR7", bool(miss), "principal-member-missing", sect, "principal lacks %s" % miss)  # P L22-24
+    extra = sorted(set(pr) - PR_REQ - PR_OPT)
+    _fail_if("PR11", bool(extra), "principal-member-unknown", sect, "principal carries %s" % extra)  # P L22-24
+    if on("PR-FORM"):  # P L26-50, the form of each member; no row of its own (VORLÄUFIG as a code of P L62-65)
+        bad = None
+        iss = pr.get("issuer")
+        if not (isinstance(iss, str) and re.fullmatch(r"https://[^/?#\s]+(?:[/?#]\S*)?", iss)):
+            bad = "issuer not an https URL"
+        elif not all(isinstance(pr.get(k), str) and pr.get(k) for k in ("subject", "clientId", "kid")):
+            bad = "subject, clientId or kid not a non-empty string"
+        elif not (isinstance(pr.get("audience"), list) and pr["audience"] and
+                  all(isinstance(x, str) for x in pr["audience"]) and
+                  len(set(pr["audience"])) == len(pr["audience"])):
+            bad = "audience not a non-empty array of distinct strings"
+        elif pr.get("authMethod") not in V_AUTHMETHOD:
+            bad = "authMethod outside the registry values"
+        elif pr.get("source") not in V_SOURCE:
+            bad = "source outside its three values"
+        elif not all(isinstance(pr.get(k), str) and HEX["sha256"].fullmatch(pr[k])
+                     for k in ("tokenDigest", "jwksDigest")):
+            bad = "tokenDigest or jwksDigest not a SHA-256 digest"
+        elif "tenant" in pr and not isinstance(pr["tenant"], str):
+            bad = "tenant not a string"
+        elif not isinstance(pr.get("keyThumbprint"), str):
+            bad = "keyThumbprint not a string"
+        else:
+            k = pr.get("key")
+            if not isinstance(k, dict) or k.get("kty") not in JWK_THUMB:
+                bad = "key not a JWK of type RSA, EC or OKP"
+            elif set(k) & JWK_PRIVATE:
+                bad = "key carries a private member"
+            elif not all(isinstance(k.get(m), str) for m in JWK_THUMB[k["kty"]]):
+                bad = "key lacks a member its thumbprint is computed from"
+            else:
+                try:
+                    if not t(pr.get("expiresAt"), "principal.expiresAt") > t(pr.get("issuedAt"), "principal.issuedAt"):
+                        bad = "expiresAt not later than issuedAt"
+                except Fail as f:
+                    bad = f.text
+        if bad:
+            raise Fail("principal-malformed", sect, bad)
+    d = p["delegation"]
+    _fail_if("PR8", d.get("subjectKind") == "user" and pr.get("subject") != d.get("subject"),
+             "principal-subject-mismatch", sect, "principal.subject is not delegation.subject")  # P L27-28
+    _fail_if("PR6", pr.get("tokenDigest") != p["agent"].get("credentialDigest"),
+             "principal-credential-unbound", sect, "tokenDigest is not agent.credentialDigest")  # P L37-39
+    rep = t(p["decision"]["reportedAt"], "decision.reportedAt")
+    # P L40-42: issued and not expired at decision.reportedAt, each within the skew tolerance; reading
+    # L-PRSKEW: a difference equal to the tolerance is still within it, as -03 5.4 for lastResult
+    _fail_if("PR10", t(pr["issuedAt"], "principal.issuedAt") - rep > SKEW,
+             "principal-not-yet-valid", sect, "token issued after decision.reportedAt beyond the skew")
+    _fail_if("PR5", rep - t(pr["expiresAt"], "principal.expiresAt") > SKEW,
+             "principal-expired", sect, "token expired before decision.reportedAt beyond the skew")
+    key = pr.get("key") if isinstance(pr.get("key"), dict) else {}
+    _fail_if("PR9", key.get("kid") != pr.get("kid"), "principal-kid-mismatch", sect, "key.kid is not kid")  # P L44-45
+    if on("PR4"):  # P L46-47: RFC 7638 SHA-256 thumbprint, base64url without padding, recomputed from key
+        members = JWK_THUMB.get(key.get("kty"), ())
+        try:
+            thumb = _b64url_nopad(hashlib.sha256(jcs({m: key[m] for m in members})).digest())
+        except (KeyError, TypeError, Fail):
+            thumb = None
+        if thumb != pr.get("keyThumbprint"):
+            raise Fail("principal-thumbprint-mismatch", sect, "keyThumbprint does not recompute from key")
+
+
+def data_subject04(p, alg):
+    """5.2.2 (-04 text L1370-1437), content D L27-59, in the order of D L55-59: members, form,
+    relation, merge, purposes digest, purpose."""
+    if "dataSubject" not in p:
+        return
+    ds = p["dataSubject"]
+    sect = "5.2.2"
+    if not isinstance(ds, dict):
+        raise Fail("data-subject-malformed", sect, "dataSubject not an object")
+    miss = sorted(DS_REQ - set(ds))
+    _fail_if("DS4", bool(miss), "data-subject-member-missing", sect, "dataSubject lacks %s" % miss)  # D L28-30
+    extra = sorted(set(ds) - DS_REQ - DS_OPT)
+    _fail_if("DS5", bool(extra), "data-subject-member-unknown", sect, "dataSubject carries %s" % extra)  # D L28-30
+    if on("DS6"):  # D L32-49 and L56-57
+        dig = HEX["sha256"]
+        ok = (ds.get("scheme") == "salted-sha256-jcs" and isinstance(ds.get("saltId"), str) and ds["saltId"]
+              and isinstance(ds.get("reference"), str) and dig.fullmatch(ds["reference"])
+              and ("delegateReference" not in ds or
+                   (isinstance(ds["delegateReference"], str) and dig.fullmatch(ds["delegateReference"])))
+              and ds.get("relation") in ("delegate", "other")
+              and isinstance(ds.get("purpose"), str)
+              and isinstance(ds.get("purposes"), list) and ds["purposes"]
+              and all(isinstance(x, str) for x in ds["purposes"])
+              and len(set(ds["purposes"])) == len(ds["purposes"])
+              and isinstance(ds.get("purposesDigest"), str) and dig.fullmatch(ds["purposesDigest"]))
+        if not ok:
+            raise Fail("data-subject-malformed", sect, "a reference, the scheme, the relation or a list is ill-formed")
+    kind = p["delegation"].get("subjectKind")
+    rel = ds.get("relation")
+    # D L38-43: delegateReference exactly when subjectKind user and relation other; delegate names the user the
+    # agent acts for, so a caller that is not a user has no delegate (M DS8 L3710)
+    _fail_if("DS8", ("delegateReference" in ds) != (kind == "user" and rel == "other")
+             or (rel == "delegate" and kind != "user"),
+             "data-subject-relation-mismatch", sect, "relation, delegation kind and delegateReference disagree")
+    _fail_if("DS7", "delegateReference" in ds and ds.get("delegateReference") == ds.get("reference"),
+             "data-subject-merged", sect, "delegateReference equals reference")  # D L40-42
+    if on("DS10"):  # D L47-48
+        try:
+            same = hashlib.sha256(jcs(ds.get("purposes"))).hexdigest() == ds.get("purposesDigest")
+        except Fail:
+            same = False
+        if not same:
+            raise Fail("data-subject-purposes-digest-mismatch", sect, "purposesDigest does not recompute")
+    _fail_if("DS9", not (isinstance(ds.get("purposes"), list) and ds.get("purpose") in ds["purposes"]),
+             "data-subject-purpose-undeclared", sect, "purpose not on purposes")  # D L48-49
 
 
 class Fail(Exception):
@@ -643,6 +816,9 @@ def membership(p, pt, out):
             raise Fail("sequence-malformed", "5.10", "boundary not a string")
         if not (isinstance(sq["seq"], int) and not isinstance(sq["seq"], bool) and sq["seq"] >= 1):
             raise Fail("sequence-malformed", "5.10", "seq not a positive integer")
+    if MINUS04:  # VORLÄUFIG, profile minus04: P L54 "after the delegation check", D L53 "after the principal check"
+        principal04(p, alg)
+        data_subject04(p, alg)
     return alg
 
 
@@ -818,12 +994,14 @@ def evaluation(p, out):
     for e in ev["inputs"]:
         lr = t(e["lastResult"], "lastResult", allow_none=True)
         if lr is None:
-            unavail.append(e["input"])
+            # -03 5.4 "none is never established"; check identifier PS3 only for the separation runs (R L457-459)
+            if on("PS3"):
+                unavail.append(e["input"])
             continue
         if lr > rep + SKEW:
             raise Fail("evaluation-result-after-decision", "5.4",
                        "%s lastResult later than reportedAt by more than skew" % e["input"])
-        if rep - lr > e["maxAge"]:
+        if rep - lr > e["maxAge"] and on("PS4"):  # -03 5.4 age; identifier PS4 for separation runs (R L462-464)
             unavail.append(e["input"])
     out["derivedUnavailable"] = sorted(unavail)
     if ev["status"] == "evaluated":
@@ -839,12 +1017,14 @@ def evaluation(p, out):
             raise Fail("evaluation-inconsistent", "5.4", "unavailableInput not a non-empty array")
         if len(ua) != len(set(ua)):
             raise Fail("evaluation-inconsistent", "5.4", "unavailableInput names an input twice")
-        if set(ua) != set(unavail):
+        if set(ua) != set(unavail) and on("PS5"):  # -03 4.6/5.4 recompute; identifier PS5 (R L465-472)
             raise Fail("evaluation-inconsistent", "5.4",
                        "unavailableInput %s, derived %s" % (sorted(ua), sorted(unavail)))
 
 
 def consumption(p, alg, out):
+    if MINUS04:  # VORLÄUFIG, profile minus04
+        return consumption04(p, alg, out)
     dc = p["decision"]
     entries = [e for e in p["evaluation"]["inputs"] if "consumption" in e]
     wl = []
@@ -951,6 +1131,8 @@ def check_sequence_set(results):
 
 def check_consumption_set(results):
     """5.9: two checks over the records under one limitDigest."""
+    if MINUS04:  # VORLÄUFIG, profile minus04
+        return check_consumption_set04(results)
     recs = []
     for out, st in results:
         p = st["predicate"]
@@ -984,6 +1166,248 @@ def check_consumption_set(results):
                     for k in a["held"]:
                         if k not in b["held"] and k not in settled and k != b["key"]:
                             fails.append({"check": "release-without-settlement", "limitDigest": lim, "key": k})
+    return fails
+
+
+# ================================================================ 5.9 under PROFILE MINUS04, VORLÄUFIG
+# Content from C3 L11-64, C4 L22-35, R L297-387 and the rows of M (CS18 to CS54, X6). The -03 checks of
+# consumption() run unchanged inside consumption04(); what is new is marked with its check identifier.
+def _cv(cond, cid, what):
+    if on(cid) and cond:
+        raise Fail("consumption-value-invalid", "5.9", what)
+
+
+def consumption04(p, alg, out):
+    dc = p["decision"]
+    entries = [e for e in p["evaluation"]["inputs"] if "consumption" in e]
+    wl = []
+    for e in entries:
+        if e["input"] != "consumption-state":
+            raise Fail("consumption-misplaced", "5.9", "consumption on input %s" % e["input"])
+        c = e["consumption"]
+        if not isinstance(c, dict):
+            raise Fail("consumption-malformed", "5.9", "consumption not an object")
+        # C3 L13-20, R L343-344: unit or asset, never both
+        if on("CS-ASSET-UNIT") and "asset" in c and "unit" in c:
+            raise Fail("consumption-unit-ambiguous", "5.9", "consumption carries unit and asset")
+        need_keys = CONS_BASE | (set() if ("asset" in c and on("CS-ASSET")) else {"unit"})
+        allowed = need_keys | {"unit"} | {k for k, cid in (("supersedes", "CS-SUPERSEDES"), ("asset", "CS-ASSET"),
+                                                             ("payee", "CS-PAYEE"), ("settled", "CS-SETTLED"))
+                                         if on(cid)}
+        for k in sorted(need_keys):
+            if k not in c:
+                raise Fail("member-missing", "5.9", "consumption.%s absent" % k)
+        for k in c:
+            if k not in allowed and on("CS9"):  # -03 "and no other" (CS9), kept by C4 L24-26 over the extended list
+                raise Fail("consumption-malformed", "5.9", "consumption carries %s" % k)
+        is_str(c["limitDigest"], "limitDigest", "5.9", True)
+        if "unit" in c:
+            is_str(c["unit"], "unit", "5.9", True)
+        for k in ("limit", "consumed", "reserved", "requested", "stateRevision"):
+            if not is_nonneg_int(c[k]):
+                raise Fail("consumption-value-invalid", "5.9", "consumption.%s not a non-negative integer" % k)
+        if "supersedes" in c:  # C3 L32-34, R L298-301
+            _cv(not (isinstance(c["supersedes"], str) and HEX.get(alg) and HEX[alg].fullmatch(c["supersedes"])),
+                "CS24", "supersedes not a digest")
+            if on("CS23") and c["supersedes"] == c["limitDigest"]:
+                raise Fail("consumption-supersedes-self", "5.9", "supersedes names the record's own limitDigest")
+        if "asset" in c and on("CS-ASSET"):  # C3 L24-31, R L339-346
+            a = c["asset"]
+            ok = isinstance(a, dict) and set(a) == {"id", "decimals"}
+            _cv(not ok, "CS-ASSET-KEYS", "asset not an object of exactly id and decimals")
+            _cv(not (isinstance(a.get("id"), str) and CAIP19.fullmatch(a["id"])), "CS35", "asset.id not CAIP-19")
+            _cv(not (is_nonneg_int(a.get("decimals")) and a["decimals"] <= 255), "CS36", "asset.decimals out of range")
+        if "payee" in c:  # R L355-357: SHA-256 digest of the CAIP-10 account id
+            _cv(not (isinstance(c["payee"], str) and HEX["sha256"].fullmatch(c["payee"])), "CS-PAYEE-DIGEST",
+                "consumption.payee not a SHA-256 digest")
+        held = c["held"]
+        if not isinstance(held, list):
+            raise Fail("consumption-malformed", "5.9", "held not an array")
+        keys_seen = set()
+        tot = 0
+        for i, h in enumerate(held):
+            for k in HELD_BASE:
+                need(h, k, "held[%d]" % i, "5.9")
+            if on("X6"):  # M X6 L3846 "a held entry with a member beyond the three"; payee, deadline per C4/R
+                for k in h:
+                    if k not in HELD_BASE and k not in HELD_OPT04:
+                        raise Fail("consumption-malformed", "5.9", "held[%d] carries %s" % (i, k))
+            if not is_nonneg_int(h["amount"]):
+                raise Fail("consumption-value-invalid", "5.9", "held[%d].amount not a non-negative integer" % i)
+            if "payee" in h:
+                _cv(not (isinstance(h["payee"], str) and HEX["sha256"].fullmatch(h["payee"])), "CS-PAYEE-DIGEST",
+                    "held[%d].payee not a SHA-256 digest" % i)
+            if "deadline" in h:  # R L381-382: written as the record writes instants
+                try:
+                    t(h["deadline"], "held[%d].deadline" % i)
+                except Fail:
+                    _cv(True, "CS52", "held[%d].deadline not an RFC 3339 date-time" % i)
+            if h["operationKey"] in keys_seen:
+                raise Fail("consumption-held-key-repeated", "5.9", "two held entries share an operationKey")
+            keys_seen.add(h["operationKey"])
+            tot += h["amount"]
+        if tot != c["reserved"]:
+            raise Fail("consumption-reserved-mismatch", "5.9", "held amounts do not sum to reserved")
+        if "operationKey" not in dc:
+            raise Fail("member-missing", "5.9", "decision.operationKey absent beside consumption")
+        if not isinstance(dc["operationKey"], str) or not dc["operationKey"]:
+            raise Fail("operation-key-invalid", "5.9", "decision.operationKey not a non-empty string")
+        own = [h for h in held if h["operationKey"] == dc["operationKey"]]
+        if own:
+            h = own[0]
+            if h["requestDigest"] != dc["requestDigest"] or h["amount"] != c["requested"]:
+                raise Fail("consumption-key-reused", "5.9",
+                           "held entry under the request's operationKey differs in requestDigest or amount")
+            # R L357-360, C4 L28-29: a retry pays the held entry's payee (CS41); another payee is CS42
+            if on("CS42") and h.get("payee") != c.get("payee"):
+                raise Fail("consumption-key-reused", "5.9", "held entry under the request's operationKey names another payee")
+            total = c["consumed"] + c["reserved"]
+        else:
+            total = c["consumed"] + c["reserved"] + c["requested"]
+        if "settled" in c and on("CS-SETTLED"):  # R L360-387, C4 L27-33
+            s = c["settled"]
+            if on("CS-SETTLED-KEYS") and not (isinstance(s, dict) and set(s) == SETTLED_KEYS):
+                raise Fail("consumption-malformed", "5.9", "settled does not carry exactly %s" % sorted(SETTLED_KEYS))
+            s = s if isinstance(s, dict) else {}
+            _cv(not is_nonneg_int(s.get("amount")), "CS-SETTLED-KEYS", "settled.amount not a non-negative integer")
+            _cv(not isinstance(s.get("transaction"), str), "CS-SETTLED-KEYS", "settled.transaction not a string")
+            _cv(s.get("source") != "chain", "CS47", "settled.source is not chain")  # R L363, L367-368
+            _cv(s.get("transaction") == "" and s.get("amount") != 0, "CS51", "empty transaction at a non-zero amount")  # R L375-378
+            if on("CS44") and is_nonneg_int(s.get("amount")) and s["amount"] > c["requested"]:  # R L365-366
+                raise Fail("consumption-settled-exceeds", "5.9", "settled amount above requested")
+            if on("CS45") and s.get("asset") != c.get("asset"):  # R L366-367
+                raise Fail("consumption-settled-differs", "5.9", "settled asset is not the approved asset")
+            if on("CS46") and s.get("payee") != c.get("payee"):  # R L366-367
+                raise Fail("consumption-settled-differs", "5.9", "settled payee is not the approved payee")
+            if s.get("transaction") == "":  # R L379-382: a zero settlement keeps the key in held with a deadline
+                _cv(not (own and "deadline" in own[0]), "CS52", "zero settlement without a held entry carrying a deadline")
+        wl.append(total <= c["limit"])
+    if entries:
+        out["withinLimit"] = wl[0] if len(wl) == 1 else wl
+
+
+def check_consumption_set04(results):
+    """5.9 set checks of profile minus04. Ledgers instead of single limitDigest values (C3 L41-44, R L306-320),
+    the -03 checks per ledger, and the checks of C3 L46-64 and R L322-387. Each failure carries the code of
+    the corpus in "code"."""
+    recs = []
+    for out, st in results:
+        p = st["predicate"]
+        for e in p["evaluation"]["inputs"]:
+            if "consumption" in e:
+                c = e["consumption"]
+                held = {h["operationKey"]: h for h in c["held"]}
+                recs.append({"lim": c["limitDigest"], "sup": c.get("supersedes"), "rev": c["stateRevision"],
+                             "key": p["decision"].get("operationKey"),
+                             "reported": p["decision"]["reported"],
+                             "reportedAt": t(p["decision"]["reportedAt"], "decision.reportedAt"),
+                             "observed": p["effect"]["observed"],
+                             "scope": (p["delegation"]["subject"], tuple(sorted(p["agent"]["signers"]))),
+                             "denom": ("asset", c["asset"].get("id"), c["asset"].get("decimals"))
+                             if isinstance(c.get("asset"), dict) else ("unit", c.get("unit")),
+                             "consumed": c["consumed"], "settled": c.get("settled"),
+                             "held": set(held), "heldEntries": held})
+    # ledgers: limitDigest values linked by supersedes, transitively (CS-LEDGER, C3 L41-44)
+    parent = {r["lim"]: r["lim"] for r in recs}
+
+    def root(x):
+        while parent[x] != x:
+            x = parent[x]
+        return x
+    if on("CS-LEDGER"):
+        for r in recs:
+            if r["sup"] is not None:
+                parent.setdefault(r["sup"], r["sup"])
+                a, b = root(r["lim"]), root(r["sup"])
+                if a != b:
+                    parent[max(a, b)] = min(a, b)
+    for r in recs:
+        r["ledger"] = root(r["lim"])
+    fails = []
+    by = {}
+    for r in recs:
+        by.setdefault(r["ledger"], []).append(r)
+
+    def hold_until(a, k):
+        """The deadline of a zero-settlement hold of key k in record a, else None (R L379-387)."""
+        dl = a["heldEntries"][k].get("deadline")
+        return t(dl, "deadline") if (dl is not None and on("CS53")) else None
+
+    def occurred(k, scope):
+        return any(x["key"] == k and x["scope"] == scope and x["observed"] == "occurred" for x in recs)
+
+    for lim, lst in by.items():
+        settled = {r["key"] for r in lst if r["observed"] in ("none", "occurred")}
+        # -03 check 1 per ledger: a permit read an older revision than a record holding an unsettled permit
+        for b in lst:
+            if b["reported"] == "deny":
+                continue
+            for a in lst:
+                if a["rev"] > b["rev"]:
+                    for k in a["held"]:
+                        if k != b["key"] and k not in b["held"]:
+                            fails.append({"check": "stale-revision", "code": "consumption-set-stale-revision",
+                                          "limitDigest": lim, "permit": b["key"], "omitted": k})
+        # -03 check 2 per ledger; a zero-settlement hold is released only at its deadline or by occurred
+        for a in lst:
+            for b in lst:
+                if b["rev"] > a["rev"]:
+                    for k in a["held"]:
+                        if k in b["held"] or k == b["key"]:
+                            continue
+                        dl = hold_until(a, k)
+                        if dl is not None:
+                            # R L383-386: ends when a later record is dated at or after the deadline (CS54)
+                            if b["reportedAt"] < dl and not occurred(k, a["scope"]):
+                                fails.append({"check": "zero-settlement-hold", "code": "consumption-set-release-unshown",
+                                              "limitDigest": lim, "key": k})
+                        elif k not in settled:
+                            fails.append({"check": "release-without-settlement", "code": "consumption-set-release-unshown",
+                                          "limitDigest": lim, "key": k})
+        # one ledger counts one denomination (CS38, CS39; C3 L45-47, R L347-351)
+        if on("CS38"):
+            denoms = {r["denom"] for r in lst}
+            if len(denoms) > 1:
+                fails.append({"check": "asset-mismatch", "code": "consumption-set-asset-mismatch",
+                              "limitDigest": lim, "denominations": sorted(map(str, denoms))})
+        # consumed takes the settled amount (CS48, CS49; R L368-373, C4 L31-33)
+        if on("CS49"):
+            for a in lst:
+                s = a["settled"]
+                if not isinstance(s, dict) or not is_nonneg_int(s.get("amount")):
+                    continue
+                for b in lst:
+                    if b["rev"] > a["rev"] and a["key"] not in b["held"] and b["consumed"] < a["consumed"] + s["amount"]:
+                        fails.append({"check": "settled-uncounted", "code": "consumption-set-settled-uncounted",
+                                      "limitDigest": lim, "key": a["key"]})
+    # a held claim is keyed by principal, agent key and operation key, never by the limit document
+    # (C3 L51-65, R L322-337): a permit for a held key that does not hold it presents a retry as new (CS31, CS32)
+    if on("CS31"):
+        for b in recs:
+            if b["reported"] == "deny":
+                continue
+            k = b["key"]
+            for a in recs:
+                if a is b or k not in a["held"] or k in b["held"]:
+                    continue
+                if on("CS33") and a["scope"] != b["scope"]:
+                    continue  # another principal and agent key is another claim (CS33)
+                if not on("CS32") and a["ledger"] != b["ledger"]:
+                    continue  # only for the separation run: the claim keyed by the limit document
+                if a["ledger"] == b["ledger"] and b["rev"] < a["rev"]:
+                    continue  # the original call at a lower stateRevision of the same ledger
+                dl = hold_until(a, k)
+                # R L326-331: a record of the operation showing occurred, or none (CS28), ends the claim; a
+                # zero-settlement hold is not ended by none before its deadline (R L383-386)
+                ended = any(e is not b and e["key"] == k and e["scope"] == a["scope"] and
+                            (e["observed"] == "occurred" or
+                             (e["observed"] == "none" and dl is None and on("CS28")))
+                            for e in recs)
+                if dl is not None and b["reportedAt"] >= dl:
+                    ended = True
+                if not ended:
+                    fails.append({"check": "retry-as-new", "code": "consumption-set-retry-as-new",
+                                  "key": k, "permit": b["lim"]})
     return fails
 
 

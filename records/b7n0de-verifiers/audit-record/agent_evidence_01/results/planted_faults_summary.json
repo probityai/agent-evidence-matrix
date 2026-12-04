@@ -2,31 +2,31 @@
  "by_kind": {
   "aar": {
    "control": [
-    152,
+    166,
     0
    ],
    "field": [
-    228,
+    249,
     0
    ],
    "jcs": [
-    152,
+    166,
     0
    ],
    "key": [
-    228,
+    249,
     0
    ],
    "profile": [
-    760,
+    830,
     0
    ],
    "reference": [
-    457,
+    509,
     0
    ],
    "required": [
-    1976,
+    2158,
     0
    ],
    "retained": [
@@ -34,11 +34,11 @@
     0
    ],
    "signature-byte": [
-    76,
+    83,
     0
    ],
    "time": [
-    1064,
+    1162,
     0
    ]
   },
@@ -83,5 +83,5 @@
  },
  "deviating": 0,
  "note": "counts per data type and fault kind as [as expected, deviating]; the test key exists only in memory during the run and is not recorded here",
- "total": 5620
+ "total": 6099
 }

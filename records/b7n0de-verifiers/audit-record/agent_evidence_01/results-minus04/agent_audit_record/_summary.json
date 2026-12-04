@@ -1,0 +1,38 @@
+{
+ "n": 235,
+ "match": 235,
+ "sub": {
+  "derivedTier": [
+   105,
+   0
+  ],
+  "dating.entry": [
+   28,
+   0
+  ],
+  "dating.datedAt": [
+   28,
+   0
+  ],
+  "dating.delegationRoot": [
+   28,
+   0
+  ],
+  "dating.receipt": [
+   7,
+   0
+  ],
+  "withinLimit": [
+   11,
+   0
+  ],
+  "set.verdict": [
+   28,
+   0
+  ],
+  "set.missing": [
+   1,
+   0
+  ]
+ }
+}

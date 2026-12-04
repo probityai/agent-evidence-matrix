@@ -1,0 +1,23 @@
+{
+ "draftId": "FR19",
+ "draftRevision": "draft-gilda-audit-agent-audit-record-00",
+ "draftSection": "5.4",
+ "expected": {
+  "codes": [
+   "unsafe-integer"
+  ],
+  "verdict": "malformed"
+ },
+ "file": "statements/v96df9711ef367c58.json",
+ "kind": "reject",
+ "match": true,
+ "own": {
+  "failure": {
+   "code": "unsafe-integer",
+   "section": "4.1.1",
+   "text": "integer magnitude >= 2^53"
+  },
+  "verdict": "malformed"
+ },
+ "subMatch": {}
+}
