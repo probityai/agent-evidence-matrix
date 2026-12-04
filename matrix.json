@@ -1574,8 +1574,11 @@
         {
           "cell": "Two W3C-R-033 members that differ (v8aec53e0502ced65, v973e82c1857b0a7e): a prior run bound to another constraint set or checker, where the corpus expects reject and the reader accepts",
           "source": "our adapter",
-          "verdict": "cannot-tell",
-          "detail": "Both declare, in the prior-run field's fixed member, a binding that differs from the run's own fixed slot (checker-1, cs-1). The prior run does not resolve, and the reader treats it as unchecked (its reading R22), so it never compares the two. v0.1 says a prior run that reads as unchecked is not discriminating power and that the reference lets the reader establish the same binding; it does not say that a declared binding which differs is refused when the reference does not resolve, so these two settle against neither side.",
+          "verdict": "contradicted",
+          "basis": "defect",
+          "divergence_in": "their code",
+          "declared_revision": "agent-evidence-vectors v0.38.0; v0.1 text of 30 September 2026",
+          "detail": "Both declare, in the prior-run field's fixed member, a binding that differs from the run's own fixed slot (checker-1, cs-1), with the check identifiers unchanged. Section 5.4 of v0.1, third condition on the fillings, says the reference lets the reader establish the same revision and configuration binding for the declared checks it supports (0087 line 447), and change log entry 12 states it as a requirement on the prior-run reference; W3C-R-033 is anchored to that sentence and marked agreed, which is why the two are in the section 10 selection. The comparison is between two declared slots and needs no resolution: the accept twin vff1d02d89ab42ef7 carries the same unresolved reference with a matching binding. The reader stops at the reference, which does not resolve, and treats it as unchecked (its reading R22), so it never makes the comparison. A run that declares no binding is still accepted (vdca2c29b3d1d31b7), because v0.1 fixes no slot for it (open item O7). This cell said until 4 December 2026 that these two settle against neither side because v0.1 names no refusal; that was wrong, and the sentence is the one above.",
           "evidence": "adapters/moltrust-w3c-report-run.txt (adapters/moltrust_w3c_report_adapter.py)"
         }
       ]
