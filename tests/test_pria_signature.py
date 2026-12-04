@@ -233,3 +233,85 @@ def test_a_missing_file_is_a_setup_error(pin_root, monkeypatch, capsys):
     (pin_root / "matrix.json").unlink()
     monkeypatch.setattr(pins, "ROOT", pin_root)
     assert pins.main() == 2 and capsys.readouterr().err.startswith("setup error: ")
+
+
+# ---- one attack per family, named on its own -------------------------------------------------------------------------
+
+def test_an_indefinite_length_envelope_is_refused(tmp_path, capsys):
+    """encoding-case: the same four items under an indefinite-length array head decode to the same value, so only the
+    re-encode check tells them apart; the bytes the signature check reads must be the one definite encoding."""
+    p, u, payload, signature = parts()
+    indefinite = bytes([0xD2, 0x9F]) + b"".join(cbor2.dumps(x) for x in (p, u, payload, signature)) + bytes([0xFF])
+    assert cbor2.loads(indefinite).value == cbor2.loads(STATEMENT).value
+    rc, out, err = check(tmp_path, indefinite, capsys)
+    assert rc == 2 and out == "" and "re-encodes" in err
+
+
+def test_a_duplicate_protected_header_key_is_refused(tmp_path, capsys):
+    """order-duplicates: a protected map with alg twice (the second -8) decodes to one entry, so a reader that keeps the
+    last value and one that keeps the first would disagree on the algorithm; the map must be refused, even when the
+    signature over those bytes verifies under some key."""
+    p, _, payload, _ = parts()
+    duplicated = bytes([0xA5]) + p[1:] + bytes([0x01, 0x27])
+    rc, out, err = check(tmp_path, sign1(duplicated, payload, Ed25519PrivateKey.generate()), capsys)
+    assert rc == 2 and out == "" and "protected header" in err
+
+
+def test_a_long_signature_fails(tmp_path, capsys):
+    """limits-integer-time: 65 bytes, one past the Ed25519 length, is a failed signature, never a pass."""
+    p, _, payload, signature = parts()
+    rc, out, _ = check(tmp_path, sign1(p, payload, signature=signature + b"\x00"), capsys)
+    assert rc == 1 and out.startswith("signature\tfails\t")
+
+
+def _stdlib_sign1(raw: bytes):
+    """A second reader: a minimal definite-length CBOR walk with no cbor2, enough for a tagged COSE_Sign1 whose
+    unprotected map is empty. Returns protected, payload and signature."""
+    def head(i):
+        major, info = raw[i] >> 5, raw[i] & 0x1F
+        if info < 24:
+            return major, info, i + 1
+        size = {24: 1, 25: 2, 26: 4, 27: 8}[info]
+        return major, int.from_bytes(raw[i + 1:i + 1 + size], "big"), i + 1 + size
+
+    major, tag, i = head(0)
+    assert (major, tag) == (6, 18)
+    major, count, i = head(i)
+    assert (major, count) == (4, 4)
+    items = []
+    for _ in range(4):
+        major, length, i = head(i)
+        if major == 2:
+            items.append(raw[i:i + length])
+            i += length
+        else:
+            assert (major, length) == (5, 0)
+            items.append({})
+    assert i == len(raw)
+    protected, _, payload, signature = items
+    return protected, payload, signature
+
+
+def test_a_standard_library_reader_agrees_with_the_check(tmp_path, capsys):
+    """second-reader: the envelope read without cbor2, the Sig_structure built by hand, and the pinned raw key used
+    directly give the same verdict as pria_signature.py on the kept statement and on a one-byte-changed signature."""
+    from cryptography.exceptions import InvalidSignature
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+    raw_key = bytes.fromhex(json.loads((RECORDS / "issuer-key.json").read_bytes())["public_key_raw"])
+    changed = bytearray(STATEMENT)
+    changed[-33] ^= 1
+    for data, expected in ((STATEMENT, 0), (bytes(changed), 1)):
+        protected, payload, signature = _stdlib_sign1(data)
+        # Sig_structure: array(4), text "Signature1", bstr protected, empty bstr, bstr payload
+        def bstr(b):
+            n = len(b)
+            return (bytes([0x40 + n]) if n < 24 else bytes([0x58, n]) if n < 256 else bytes([0x59]) + n.to_bytes(2, "big")) + b
+        tbs = bytes([0x84, 0x6A]) + b"Signature1" + bstr(protected) + b"\x40" + bstr(payload)
+        try:
+            Ed25519PublicKey.from_public_bytes(raw_key).verify(signature, tbs)
+            second = 0
+        except InvalidSignature:
+            second = 1
+        rc, _, _ = check(tmp_path, data, capsys)
+        assert second == rc == expected
