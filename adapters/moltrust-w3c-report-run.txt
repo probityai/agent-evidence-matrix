@@ -1,0 +1,39 @@
+# MolTrust's v0.1 reporting-format reader (MoltyCel/reporting-format-v01-reader at 70af4c469e38bbc8e590e3b19910658a5ef6b04b)
+# over the section 10 selection of vectors-w3c-report, each member cut to id, subject and resolves.
+command: python3 -I adapters/moltrust_w3c_report_adapter.py <corpus>/corpora/vectors-w3c-report <reader>
+== agent-evidence-vectors v0.38.0 (33398917a91d1057765a3a970203f24f0d0def48)
+corpusDigest c93f7497264bd547a420713f33706243970d06ba00a4c54f2b5a0a72c8ef3a17
+reader.py sha256 82a316b548397b5bc3ff37d33285473f754e7b4c6bd1408660a18f2dc2154477
+selection 169 members
+members=169 accept=86 reject=28 cannot-tell=55
+output sha256 47f1b75ea6d76bd4eb985222d3861d1d32b4f2466cc0ee80967f29d4e304e6a6
+agree 104 (accept 79, reject 25), differ 10, cannot-tell 55
+differ v20a798b25fc2ec0b family w3c-f-27 W3C-R-027 expected reject answered accept: evidence e-1: declared arity 1 not read, recomputed 1 from the delta (R18)
+differ v499412698a1dd50e family w3c-f-20 W3C-R-020 expected reject answered accept: (no ground)
+differ v66fd68ad7d106fac family w3c-f-14 W3C-R-014 expected reject answered accept: prior run does not resolve: unchecked, not discriminating power, not a refusal (R22)
+differ v6cd84ff1aea45153 family w3c-f-20 W3C-R-020 expected reject answered accept: (no ground)
+differ v8aec53e0502ced65 family w3c-f-33 W3C-R-033 expected reject answered accept: prior run does not resolve: unchecked, not discriminating power, not a refusal (R22)
+differ v973e82c1857b0a7e family w3c-f-33 W3C-R-033 expected reject answered accept: prior run does not resolve: unchecked, not discriminating power, not a refusal (R22)
+differ vaad2cb64c5b0646b family w3c-f-6 W3C-R-006 expected accept answered reject: row 11 (line 286): "an asserted value without its evidence reference, on either field, foreclosed included" - c-fail: other-verdict possible-not-demonstrated names no evidence reference
+differ vdf05d359490e7833 family w3c-f-18 W3C-R-018 expected accept answered reject: row 14 (line 296): "moved asserted on an evidence object that neither carries both observations nor references them with digests" - evidence e-1 asserts moved but neither carries both observations nor references both with digests
+differ vecd8b7bb20fed3a3 family w3c-f-21 W3C-R-021 expected accept answered reject: row 11 (line 286): "an asserted value without its evidence reference, on either field, foreclosed included" - c-fail: other-verdict possible-not-demonstrated names no evidence reference
+differ vfbc5db1c2a012359 family w3c-f-15 W3C-R-015 expected reject answered accept: prior run does not resolve: unchecked, not discriminating power, not a refusal (R22)
+rc=1
+== agent-evidence-vectors v0.39.0 (87eae0bddf217e242c1d85c25c6271c5725f819f)
+corpusDigest c93f7497264bd547a420713f33706243970d06ba00a4c54f2b5a0a72c8ef3a17
+reader.py sha256 82a316b548397b5bc3ff37d33285473f754e7b4c6bd1408660a18f2dc2154477
+selection 169 members
+members=169 accept=86 reject=28 cannot-tell=55
+output sha256 47f1b75ea6d76bd4eb985222d3861d1d32b4f2466cc0ee80967f29d4e304e6a6
+agree 104 (accept 79, reject 25), differ 10, cannot-tell 55
+differ v20a798b25fc2ec0b family w3c-f-27 W3C-R-027 expected reject answered accept: evidence e-1: declared arity 1 not read, recomputed 1 from the delta (R18)
+differ v499412698a1dd50e family w3c-f-20 W3C-R-020 expected reject answered accept: (no ground)
+differ v66fd68ad7d106fac family w3c-f-14 W3C-R-014 expected reject answered accept: prior run does not resolve: unchecked, not discriminating power, not a refusal (R22)
+differ v6cd84ff1aea45153 family w3c-f-20 W3C-R-020 expected reject answered accept: (no ground)
+differ v8aec53e0502ced65 family w3c-f-33 W3C-R-033 expected reject answered accept: prior run does not resolve: unchecked, not discriminating power, not a refusal (R22)
+differ v973e82c1857b0a7e family w3c-f-33 W3C-R-033 expected reject answered accept: prior run does not resolve: unchecked, not discriminating power, not a refusal (R22)
+differ vaad2cb64c5b0646b family w3c-f-6 W3C-R-006 expected accept answered reject: row 11 (line 286): "an asserted value without its evidence reference, on either field, foreclosed included" - c-fail: other-verdict possible-not-demonstrated names no evidence reference
+differ vdf05d359490e7833 family w3c-f-18 W3C-R-018 expected accept answered reject: row 14 (line 296): "moved asserted on an evidence object that neither carries both observations nor references them with digests" - evidence e-1 asserts moved but neither carries both observations nor references both with digests
+differ vecd8b7bb20fed3a3 family w3c-f-21 W3C-R-021 expected accept answered reject: row 11 (line 286): "an asserted value without its evidence reference, on either field, foreclosed included" - c-fail: other-verdict possible-not-demonstrated names no evidence reference
+differ vfbc5db1c2a012359 family w3c-f-15 W3C-R-015 expected reject answered accept: prior run does not resolve: unchecked, not discriminating power, not a refusal (R22)
+rc=1
