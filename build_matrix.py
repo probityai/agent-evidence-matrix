@@ -327,7 +327,8 @@ def _pin_problems(data: dict, frozen: set, root: pathlib.Path) -> list[str]:
     cited: dict[str, set] = {}
     for project in data.get("projects") or []:
         for cell in project.get("cells") or []:
-            for path in CITED_RUN.findall(cell.get("evidence") or ""):
+            evidence = cell.get("evidence") if isinstance(cell, dict) else None
+            for path in CITED_RUN.findall(evidence if isinstance(evidence, str) else ""):
                 cited.setdefault(path, set()).add(project.get("id"))
     out = []
     for project in data.get("projects") or []:
