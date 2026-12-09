@@ -420,3 +420,37 @@ def test_a_frozen_project_whose_cited_file_is_gone_is_refused():
     assert any("(frozen): evidence path records/no-such-frozen-record.json does not resolve" in line for line in out)
     kept = project(3)
     assert check(kept, frozen=[kept]) == []
+
+
+def _pinned_project(tmp_path, header_sha, replay_sha, pin="b" * 40):
+    run = tmp_path / "adapters" / "x-run.txt"
+    run.parent.mkdir(exist_ok=True)
+    run.write_text(f"# their records read by our reader, example/p1 at {header_sha}\ncommand: x\nconforms\n")
+    return project(1, [cell(evidence="adapters/x-run.txt: conforms")],
+                   upstream={"url": "https://github.com/example/p1", "sha": pin},
+                   replay=f"clone https://github.com/example/p1 /tmp/p && -C /tmp/p checkout {replay_sha}")
+
+
+def test_a_run_recorded_at_another_commit_than_the_pin_is_refused(tmp_path):
+    p = _pinned_project(tmp_path, header_sha="a" * 40, replay_sha="b" * 40)
+    out = bm.problems(matrix(p), reviews(1), tmp_path)
+    assert any("adapters/x-run.txt" in line and "records commit" in line for line in out)
+
+
+def test_a_replay_that_checks_out_another_commit_than_the_pin_is_refused(tmp_path):
+    p = _pinned_project(tmp_path, header_sha="b" * 40, replay_sha="a" * 40)
+    out = bm.problems(matrix(p), reviews(1), tmp_path)
+    assert any("replay checks out" in line for line in out)
+
+
+def test_a_run_and_a_replay_at_the_pin_pass(tmp_path):
+    p = _pinned_project(tmp_path, header_sha="b" * 40, replay_sha="b" * 40)
+    assert bm.problems(matrix(p), reviews(1), tmp_path) == []
+
+
+def test_a_run_file_two_projects_cite_is_not_held_to_one_pin(tmp_path):
+    p = _pinned_project(tmp_path, header_sha="a" * 40, replay_sha="b" * 40)
+    q = project(2, [cell(evidence="adapters/x-run.txt: conforms")],
+                upstream={"url": "https://github.com/example/p2", "sha": "c" * 40})
+    out = bm.problems(matrix(p, q), reviews(1, 2), tmp_path)
+    assert not any("records commit" in line for line in out)

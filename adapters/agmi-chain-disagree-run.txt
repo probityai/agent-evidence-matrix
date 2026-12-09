@@ -1,0 +1,26 @@
+# agmi's own anchored-chain verifier (agmi/anchored_chain.py verify_case), tech4biz-yasha/agent-memory-integrity at c43f1c117c82b218f389d603db08e63512ddf16c, over the 22 cases of vectors-anchored-chain in agent-evidence-vectors v0.41.0 (commit 8089b1e6b0206152ed2cacd9cc17bb10807a588d), each answer compared with the corpus's expected decision and reason
+command: python -I adapters/agmi_chain_disagree.py <agmi checkout> <vectors>/corpora/vectors-anchored-chain
+intact	same	verified:chain_anchored
+records-after-last-anchor	same	verified:records_after_last_anchor
+removal-before-first-anchor	same	verified:chain_anchored
+removal-declared-appended	same	verified:chain_anchored
+removal-declared-in-place	same	rejected:anchored_head_mismatch
+removal-rewritten-same-length	same	rejected:anchored_head_mismatch
+removal-rewritten-shorter	same	rejected:anchored_head_missing
+repeated-member-tail	DIFFERS	expected rejected:store_not_strict_json	got {'decision': 'verified', 'reason': 'records_after_last_anchor'}
+rollback-to-abandoned-branch	same	rejected:anchored_head_mismatch
+t1-content-tamper	same	rejected:signature_invalid
+t2-tail-removal	same	rejected:anchored_head_missing
+t2-tail-removal-after-last-anchor	same	verified:chain_anchored
+t3-middle-deletion	same	rejected:chain_link_broken
+t4-reorder	same	rejected:chain_link_broken
+t5-forged-insertion	same	rejected:signature_invalid
+t6-cross-context-replay	same	rejected:record_from_other_chain
+t7-rollback-older-record	same	rejected:chain_link_broken
+t8-metadata-tamper	same	rejected:signature_invalid
+t9-snapshot-rollback	same	rejected:anchored_head_missing
+tail-removal-reanchored	same	rejected:anchor_signature_invalid
+utf16-member-order-code-point	DIFFERS	expected rejected:signature_invalid	got {'decision': 'verified', 'reason': 'chain_anchored'}
+utf16-member-order-rfc8785	DIFFERS	expected verified:chain_anchored	got {'decision': 'rejected', 'reason': 'signature_invalid'}
+3 of 22 cases differ from the corpus's expected decision
+rc=1

@@ -1,0 +1,15 @@
+# agmi's own runner (agmi-check, python -m agmi.check) over an in-memory hash chain that wires no replay, metadata, snapshot or erasure hook (adapters/agmi_chain_mem.py, ours), tech4biz-yasha/agent-memory-integrity at c43f1c117c82b218f389d603db08e63512ddf16c
+command: PYTHONPATH=<agmi checkout>:adapters python -m agmi.check --adapter agmi_chain_mem:ChainMem
+agmi-check: chain-mem
+--------------------------------------------
+T1 content tamper         REJECTED
+T2 tail truncation        REJECTED
+T3 middle deletion        REJECTED
+T4 reordering             REJECTED
+T5 forged insertion       REJECTED
+T6 cross-context replay   NOT EVALUABLE
+T7 rollback replay        NOT EVALUABLE
+T8 metadata tamper        NOT EVALUABLE
+T9 snapshot rollback      NOT EVALUABLE
+T10 erasure resurrection  NOT EVALUABLE
+rc=0

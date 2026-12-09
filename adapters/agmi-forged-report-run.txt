@@ -1,0 +1,9 @@
+# agmi's committed W3C v0.1 report, forged and re-sealed with agmi's own roll-up and check-set functions, then read by the packaged reader (agent-evidence-vectors 0.39.0, the matrix reader; 0.41.0 printed the same lines), tech4biz-yasha/agent-memory-integrity at c43f1c117c82b218f389d603db08e63512ddf16c
+command: python -I adapters/agmi_forged_report.py <agmi checkout>
+real report      : {'declared': 720, 'pass': 99, 'fail': 289, 'not-exercised': 332, 'void': 0} | ACCEPTED by the reference reader
+forgery A (every fail flipped): {'declared': 720, 'pass': 388, 'fail': 0, 'not-exercised': 332, 'void': 0} | ACCEPTED by the reference reader
+  negative-capable: {'kind': 'nothing'}
+forgery A2 (one genuine fail kept): {'declared': 720, 'pass': 387, 'fail': 1, 'not-exercised': 332, 'void': 0} | ACCEPTED by the reference reader
+forgery B ('langgraph-sqlite': 10 cells flipped): {'declared': 720, 'pass': 109, 'fail': 279, 'not-exercised': 332, 'void': 0} | ACCEPTED by the reference reader
+replay C (fake results hash, date, checker version): ACCEPTED by the reference reader
+rc=0
