@@ -448,20 +448,54 @@
           "cell": "results/report-v01.json through --read-w3c-report",
           "source": "their records",
           "verdict": "agrees",
-          "evidence": "adapters/agmi-w3c-report-run.txt: conforms, exit 0"
+          "evidence": "adapters/agmi-w3c-report-run.txt: conforms, exit 0",
+          "detail": "read with agent-evidence-vectors 0.39.0 (the matrix reader) and 0.41.0 (the latest release), the same output from both; the report carries no signature"
         },
         {
           "cell": "submissions/w3c-agent-conformance-v1.json",
           "source": "their records",
           "verdict": "unsupported",
           "evidence": "refused on shape: a different wrapper than report/v0.1"
+        },
+        {
+          "cell": "results/report-v01.json forged: failing checks turned into passes with the roll-up and check-set root recomputed by their functions (every fail, all but one fail, one store's 10 cells), and the real report offered with a made-up results hash, date and checker version",
+          "source": "our adapter",
+          "verdict": "agrees",
+          "detail": "The reader accepts all four forgeries and the replay, as the format says it should: the report format defines no signature and no binding to the results file, so a conforming reader cannot tell a forged report from the genuine one. This is a stated limit of the format, and the cell does not show that a forged report is genuine. 720 declared checks; the real report has 99 pass, 289 fail and 332 not exercised, forgery A has 388 pass and no fail, A2 keeps one genuine fail.",
+          "read_their_code": true,
+          "evidence": "adapters/agmi-forged-report-run.txt (adapters/agmi_forged_report.py)"
+        },
+        {
+          "cell": "agmi-check run on an in-memory hash chain that wires no replay, metadata, snapshot or erasure hook: 5 of 10 edits evaluated",
+          "source": "our adapter",
+          "verdict": "cannot-tell",
+          "detail": "T1 to T5 are rejected and T6 to T10 are not evaluable, and the runner exits 0: it exits non-zero only for an accepted edit, an edit that did not land, or no evaluable edit at all. Its own docstring says an edit that could not be run never counts as a pass, yet the exit status of this run reads clean. Five of ten evaluated is the whole reading; the adapter is ours, so no claim is made about any named store.",
+          "read_their_code": true,
+          "evidence": "adapters/agmi-half-evaluated-run.txt (adapters/agmi_chain_mem.py)"
+        },
+        {
+          "cell": "anchored-record-chain: the 22 cases of vectors-anchored-chain (agent-evidence-vectors v0.41.0) read by agmi's own verifier (agmi/anchored_chain.py)",
+          "source": "our adapter",
+          "verdict": "contradicted",
+          "basis": "defect",
+          "divergence_in": "their code",
+          "declared_revision": "anchored-record-chain/v1 as shipped in agent-evidence-vectors v0.41.0 (signatures over RFC 8785 bytes; a repeated member in a stored line is refused as store_not_strict_json)",
+          "detail": "19 of 22 agree and 3 differ. utf16-member-order-rfc8785 (signed over RFC 8785 bytes): the corpus says verified chain_anchored, the verifier says rejected signature_invalid. utf16-member-order-code-point (signed over code-point-ordered bytes): the corpus says rejected signature_invalid, the verifier says verified chain_anchored. repeated-member-tail (a stored line repeating a member): the corpus says rejected store_not_strict_json, the verifier says verified records_after_last_anchor. The first two follow from the verifier's canonical form being json.dumps with sorted keys (code point order, labelled RFC 8785 in its docstring), which differs from RFC 8785's UTF-16 code unit order for keys outside the Basic Multilingual Plane; the third from json.loads keeping the last of a repeated member. The run exits 1, as the adapter does when any case differs.",
+          "read_their_code": true,
+          "evidence": "adapters/agmi-chain-disagree-run.txt (adapters/agmi_chain_disagree.py)"
         }
       ],
       "upstream": {
         "url": "https://github.com/tech4biz-yasha/agent-memory-integrity",
-        "sha": "801753831115b7934946c068485a4dc659f7658a"
+        "sha": "c43f1c117c82b218f389d603db08e63512ddf16c",
+        "also": [
+          {
+            "url": "https://github.com/probityai/agent-evidence-vectors",
+            "sha": "8089b1e6b0206152ed2cacd9cc17bb10807a588d"
+          }
+        ]
       },
-      "replay": "git clone https://github.com/tech4biz-yasha/agent-memory-integrity /tmp/agmi && git -C /tmp/agmi checkout 801753831115b7934946c068485a4dc659f7658a && R=$PWD/venv/bin/agent-evidence-vectors && (cd /tmp/agmi && for f in results/report-v01.json submissions/w3c-agent-conformance-v1.json; do echo \"== $f\"; \"$R\" --read-w3c-report \"$f\"; echo \"rc=$?\"; done)",
+      "replay": "python -m venv venv && venv/bin/python -m pip install --require-hashes -r requirements.txt\ngit clone https://github.com/tech4biz-yasha/agent-memory-integrity /tmp/agmi && git -C /tmp/agmi checkout c43f1c117c82b218f389d603db08e63512ddf16c && R=$PWD/venv/bin/agent-evidence-vectors && (cd /tmp/agmi && for f in results/report-v01.json submissions/w3c-agent-conformance-v1.json; do echo \"== $f\"; \"$R\" --read-w3c-report \"$f\"; echo \"rc=$?\"; done)\nvenv/bin/python -I adapters/agmi_forged_report.py /tmp/agmi; echo \"rc=$?\"\ngit clone --depth 1 --branch v0.41.0 https://github.com/probityai/agent-evidence-vectors /tmp/aev-v0.41.0 && venv/bin/python -I adapters/agmi_chain_disagree.py /tmp/agmi /tmp/aev-v0.41.0/corpora/vectors-anchored-chain; echo \"rc=$?\"\nPYTHONPATH=/tmp/agmi:adapters venv/bin/python -m agmi.check --adapter agmi_chain_mem:ChainMem; echo \"rc=$?\"",
       "independence": "non-author"
     },
     {

@@ -1,4 +1,4 @@
-# agmi records read by the packaged w3c-report reader (agent-evidence-vectors 0.39.0), tech4biz-yasha/agent-memory-integrity at 801753831115b7934946c068485a4dc659f7658a
+# agmi records read by the packaged w3c-report reader (agent-evidence-vectors 0.39.0, the matrix reader; 0.41.0, the latest release, printed the same lines), tech4biz-yasha/agent-memory-integrity at c43f1c117c82b218f389d603db08e63512ddf16c
 command: agent-evidence-vectors --read-w3c-report <file>
 == results/report-v01.json
 conforms

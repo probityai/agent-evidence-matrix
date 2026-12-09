@@ -185,6 +185,66 @@ jobs:
       - run: pip install --require-hashes -r requirements.txt
       - run: pip install pytest==8.3.5
       - run: python -m pytest -q tests
+  # agent-memory-integrity at the pinned commit: its report read by the matrix reader, the forged variants of that
+  # report, its own anchored-chain verifier over the 22 cases of vectors-anchored-chain at v0.41.0, and its own runner
+  # over a store that wires half the edits. Every output must equal its recorded run; one flipped check in the report
+  # must change the reader's verdict, so a comparison that cannot fail is caught.
+  agmi:
+    runs-on: ubuntu-latest
+    env:
+      AGMI_COMMIT: c43f1c117c82b218f389d603db08e63512ddf16c
+      AEV_COMMIT: 8089b1e6b0206152ed2cacd9cc17bb10807a588d
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install --require-hashes -r requirements.txt
+      - name: Fetch the pinned upstream and the corpus tag
+        run: |
+          git clone -q https://github.com/tech4biz-yasha/agent-memory-integrity ../agmi
+          git -C ../agmi checkout -q "$AGMI_COMMIT"
+          test "$(git -C ../agmi rev-parse HEAD)" = "$AGMI_COMMIT"
+          git clone -q --depth 1 --branch v0.41.0 https://github.com/probityai/agent-evidence-vectors ../aev-v0.41.0
+          test "$(git -C ../aev-v0.41.0 rev-parse HEAD)" = "$AEV_COMMIT"
+      - name: Replay and compare with the recorded runs
+        run: |
+          out="$RUNNER_TEMP/agmi"
+          mkdir -p "$out"
+          report() {
+            echo "== $1"
+            status=0
+            agent-evidence-vectors --read-w3c-report "$1" || status=$?
+            echo "rc=$status"
+          }
+          (cd ../agmi && report results/report-v01.json && report submissions/w3c-agent-conformance-v1.json) > "$out/w3c.txt"
+          head -2 adapters/agmi-w3c-report-run.txt | cat - "$out/w3c.txt" | diff adapters/agmi-w3c-report-run.txt -
+          rc=0
+          python -I adapters/agmi_forged_report.py ../agmi > "$out/forged.txt" || rc=$?
+          echo "rc=$rc" >> "$out/forged.txt"
+          head -2 adapters/agmi-forged-report-run.txt | cat - "$out/forged.txt" | diff adapters/agmi-forged-report-run.txt -
+          rc=0
+          python -I adapters/agmi_chain_disagree.py ../agmi ../aev-v0.41.0/corpora/vectors-anchored-chain > "$out/chain.txt" || rc=$?
+          test "$rc" = 1
+          echo "rc=$rc" >> "$out/chain.txt"
+          head -2 adapters/agmi-chain-disagree-run.txt | cat - "$out/chain.txt" | diff adapters/agmi-chain-disagree-run.txt -
+          rc=0
+          env -u GITHUB_ACTIONS -u GITHUB_STEP_SUMMARY PYTHONPATH=../agmi:adapters python -m agmi.check --adapter agmi_chain_mem:ChainMem > "$out/half.txt" 2>&1 || rc=$?
+          echo "rc=$rc" >> "$out/half.txt"
+          head -2 adapters/agmi-half-evaluated-run.txt | cat - "$out/half.txt" | diff adapters/agmi-half-evaluated-run.txt -
+      - name: One failing check turned into a pass must change the reader's verdict
+        run: |
+          python -I - ../agmi/results/report-v01.json "$RUNNER_TEMP/mutated.json" <<'PY'
+          import json
+          import sys
+          report = json.load(open(sys.argv[1]))
+          first = next(c for c in report["checks"] if c["state"] == "fail")
+          first["state"] = "pass"
+          json.dump(report, open(sys.argv[2], "w"))
+          PY
+          rc=0
+          agent-evidence-vectors --read-w3c-report "$RUNNER_TEMP/mutated.json" || rc=$?
+          test "$rc" = 1
   canonicalizers:
     # Rows 26 and 27: each project's canonicalization function, read from its pinned commit, scored again on the pinned
     # corpus and probed with the four parse-layer inputs; the output must equal the committed run line for line.

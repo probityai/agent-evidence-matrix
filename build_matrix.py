@@ -312,6 +312,48 @@ def _project_problems(project: dict, codes: set[str], root: pathlib.Path) -> lis
     return out
 
 
+CHECKOUT = re.compile(r"checkout(?: -q)? ([0-9a-f]{40})\b")
+HEADER_SHA = re.compile(r"\b[0-9a-f]{40}\b")
+CITED_RUN = re.compile(r"adapters/[\w.@+-]+\.txt")
+
+
+def _pin_problems(data: dict, frozen: set, root: pathlib.Path) -> list[str]:
+    """A row measured at one commit and pinned at another is refused.
+
+    Two readings of the pin: a `checkout <40-hex>` in a project's replay must name its upstream.sha or an `also` sha,
+    and the first line of a recorded run (adapters/*.txt) that only that project cites must name no commit other than
+    those. A run file two projects cite is a shared reader run and holds more than one pin, so it is not read here.
+    A frozen project keeps its bytes and is skipped."""
+    cited: dict[str, set] = {}
+    for project in data.get("projects") or []:
+        for cell in project.get("cells") or []:
+            for path in CITED_RUN.findall(cell.get("evidence") or ""):
+                cited.setdefault(path, set()).add(project.get("id"))
+    out = []
+    for project in data.get("projects") or []:
+        pid = project.get("id")
+        if pid in frozen:
+            continue
+        up = project.get("upstream") or {}
+        pins = {up.get("sha")} | {a.get("sha") for a in up.get("also") or [] if isinstance(a, dict)}
+        pins.discard(None)
+        if not pins:
+            continue
+        names = ", ".join(sorted(s[:12] for s in pins))
+        for sha in sorted(set(CHECKOUT.findall(project.get("replay") or "")) - pins):
+            out.append(f"project {pid}: the replay checks out {sha[:12]}, which is not the upstream pin or an also pin "
+                       f"({names})")
+        for path, owners in sorted(cited.items()):
+            target = root / path
+            if owners != {pid} or not target.is_file():
+                continue
+            head = target.read_text(encoding="utf-8").split("\n", 1)[0]
+            for sha in sorted(set(HEADER_SHA.findall(head)) - pins):
+                out.append(f"project {pid}: {path} records commit {sha[:12]}, which is not the upstream pin or an also "
+                           f"pin ({names})")
+    return out
+
+
 def problems(data: dict, reviews: dict, root: pathlib.Path = ROOT) -> list[str]:
     """Every schema refusal for ``data`` (matrix.json) under ``reviews`` (reviews.json)."""
     codes = set(data.get("verdicts") or [])
@@ -365,6 +407,8 @@ def problems(data: dict, reviews: dict, root: pathlib.Path = ROOT) -> list[str]:
                 out += _contradiction_problems(f"project {pid} (frozen) cell {i}", cell)
             continue
         out += _project_problems(project, codes, root)
+    frozen = {pid for pid, review in by_project.items() if review.get("state") == "frozen"}
+    out += _pin_problems(data, frozen, root)
     return out
 
 
