@@ -295,7 +295,7 @@ jobs:
           python-version: "3.12"
       # The Action runs its own Python, so the canonicalizer is installed beside the adapter and found through PYTHONPATH.
       - run: pip install --target vendor rfc8785==0.1.4
-      - uses: probityai/agent-evidence-vectors@v0.40.0
+      - uses: probityai/agent-evidence-vectors@v0.41.0
         env:
           A2A_JCS_TARGET: rfc8785
           PYTHONPATH: ${{ github.workspace }}/vendor
