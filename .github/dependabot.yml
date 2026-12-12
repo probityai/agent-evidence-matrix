@@ -3,12 +3,20 @@ version: 2
 # One weekly pull request per ecosystem. requirements.txt is compiled from requirements.in
 # with hashes, and Dependabot recompiles it. github/codeql-action's init, analyze and
 # upload-sarif must stay at one version: analyze refuses a database another version wrote.
+# The measurement readers (agent-evidence-vectors, agent-evidence-verify) and cbor2 are
+# pinned together with the reader versions that matrix.json records, so a run is published
+# under the reader that produced it. A change to them is a deliberate matrix re-run, never a
+# dependency bump.
 
 updates:
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
       interval: "weekly"
+    ignore:
+      - dependency-name: "agent-evidence-vectors"
+      - dependency-name: "agent-evidence-verify"
+      - dependency-name: "cbor2"
     groups:
       python:
         patterns: ["*"]
