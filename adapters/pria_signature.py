@@ -12,6 +12,7 @@ match its pin, an envelope that is not a tagged COSE_Sign1 in the bytes cbor2 re
 differs from the pin).
 """
 import argparse
+from collections.abc import Mapping
 import hashlib
 import json
 from pathlib import Path
@@ -53,10 +54,10 @@ def parse(raw: bytes):
                              "duplicate keys or a non-minimal encoding)")
         if not isinstance(tagged, cbor2.CBORTag) or tagged.tag != 18:
             raise SetupError("expected a tagged COSE_Sign1")
-        if not isinstance(tagged.value, list) or len(tagged.value) != 4:
+        if not isinstance(tagged.value, (list, tuple)) or len(tagged.value) != 4:
             raise SetupError("COSE_Sign1 must be an array of four items")
         protected, unprotected, payload, signature = tagged.value
-        if not (isinstance(protected, bytes) and isinstance(unprotected, dict) and isinstance(payload, bytes)
+        if not (isinstance(protected, bytes) and isinstance(unprotected, Mapping) and isinstance(payload, bytes)
                 and isinstance(signature, bytes)):
             raise SetupError("COSE_Sign1 items have the wrong types")
         header = cbor2.loads(protected)
