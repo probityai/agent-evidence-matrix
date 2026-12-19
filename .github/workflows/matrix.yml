@@ -185,6 +185,25 @@ jobs:
       - run: pip install --require-hashes -r requirements.txt
       - run: pip install pytest==8.3.5
       - run: python -m pytest -q tests
+  # The PRIA signature reader and its test module under cbor2 6.3.0, which decodes the tagged COSE_Sign1 array and its
+  # unprotected map as tuple and frozendict where the pinned 5.8.0 gives list and dict (the compatibility patch Laurent
+  # Lemonnier sent on 12 December). Everything else stays on the hash-locked requirements; only cbor2 moves, so a
+  # reader that stops with a setup error under the newer decoder fails this job while the pinned jobs stay green.
+  pria-signature-cbor2-6:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install --require-hashes -r requirements.txt
+      - run: pip install cbor2==6.3.0 pytest==8.3.5
+      - name: The decoder under test is cbor2 6.3.0
+        run: python -c "import importlib.metadata as m; v = m.version('cbor2'); assert v == '6.3.0', v"
+      - name: The statement's signature verifies and prints the recorded run
+        run: python -I adapters/pria_signature.py records/pria-reference/statement.cose | diff adapters/pria-signature-run.txt -
+      - name: The whole PRIA signature test module passes
+        run: python -m pytest -q tests/test_pria_signature.py
   # agent-memory-integrity at the pinned commit: its report read by the matrix reader, the forged variants of that
   # report, its own anchored-chain verifier over the 22 cases of vectors-anchored-chain at v0.41.0, and its own runner
   # over a store that wires half the edits. Every output must equal its recorded run; one flipped check in the report
