@@ -1033,16 +1033,17 @@
         },
         {
           "cell": "AIREP records through the shared agent-evidence-verify reader",
-          "source": "none",
-          "verdict": "not run",
-          "evidence": "adapters/airep_adapter.py: only scoped AIREP replay; no general cross-format interoperability claim"
+          "source": "their records",
+          "verdict": "unsupported",
+          "detail": "agent-evidence-verify 0.10.0, lifecycle_binding/v1: native positive control accepted; three unchanged AIREP v0.2 fixture sets refused with unregistered_tag before signature or lifecycle evaluation",
+          "evidence": "adapters/airep-reader-probe-run.txt (adapters/airep-reader-probe.py)"
         }
       ],
       "upstream": {
         "url": "https://github.com/halvrenofviryel/ai-runtime-evidence-protocol",
         "sha": "3d62af2a3c217939a3556b741550c2563430322f"
       },
-      "replay": "git clone https://github.com/halvrenofviryel/ai-runtime-evidence-protocol /tmp/airep && git -C /tmp/airep checkout 3d62af2a3c217939a3556b741550c2563430322f && venv/bin/python -B adapters/airep_adapter.py /tmp/airep"
+      "replay": "git clone https://github.com/halvrenofviryel/ai-runtime-evidence-protocol /tmp/airep && git -C /tmp/airep checkout 3d62af2a3c217939a3556b741550c2563430322f && venv/bin/python -B adapters/airep_adapter.py /tmp/airep\n# Shared-reader probe using the matrix's locked venv (also runs separately).\nvenv/bin/python -I adapters/airep-reader-probe.py /tmp/airep"
     },
     {
       "id": 15,
