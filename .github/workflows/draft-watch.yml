@@ -2,10 +2,11 @@ name: draft-watch
 
 # Every IETF Internet-Draft this repository pins in .github/draft-tracking.json, against the
 # Datatracker. `pins` (offline) fails when a file below cites a revision of a draft that no pin
-# covers. `watch` follows renames and keeps one tracking issue current; a draft it could not
-# read is reported UNREAD and the issue is left alone that run. Bump a pin in the pull request
-# that brings the repository in line with the new revision. It never runs on a pull request:
-# CI here runs once per batch.
+# covers; it runs on the merge-train batch pull request, so an uncovered draft stops the batch
+# before it reaches main. `watch` follows renames and keeps one tracking issue current; a draft
+# it could not read is reported UNREAD and the issue is left alone that run; it never runs on a
+# pull request. Bump a pin in the pull request that brings the repository in line with the new
+# revision. A plain pull request takes no runner: CI here runs once per batch.
 
 on:
   schedule:
@@ -17,12 +18,14 @@ on:
       - ".github/draft-tracking.json"
       - ".github/workflows/draft-watch.yml"
       - "matrix.json"
+  pull_request:
 
 permissions:
   contents: read
 
 jobs:
   pins:
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'merge-train/')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -37,6 +40,7 @@ jobs:
 
   watch:
     needs: pins
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
