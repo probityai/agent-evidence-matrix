@@ -7,6 +7,11 @@
       "why": "row 1 (AER-1 execution receipts) reads the conformance kit against this revision"
     },
     {
+      "slug": "draft-jackson-wimse-evaluation",
+      "known_rev": "05",
+      "why": "row 4 (agent action evidence interop) reads the member at the maxAge boundary against section 3 of this revision"
+    },
+    {
       "slug": "draft-fassbender-scitt-time-anchor",
       "known_rev": "08",
       "why": "row 6 (independent time anchoring) reads the anchors against this revision"
