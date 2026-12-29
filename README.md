@@ -1,39 +1,53 @@
 # Agent evidence conformance matrix
 
-One table of which agent-evidence projects can be read by shared open verifiers and conformance corpora, with a verdict and a replay command for every cell.
+The [matrix](MATRIX.md) shows which agent records a shared verifier can read. If you maintain an agent project, use it to compare your records with other formats and replay the checks.
 
-For people who maintain a project that records what an AI agent did and want to see how its records and canonicalization compare with the others.
+## Check the table
 
-Install the reader:
+From the repository root, use Python 3.12 to check the table without changing it.
 
-```
-pip install agent-evidence-vectors agent-evidence-verify
-```
-
-or the whole hash-locked environment the CI uses: `pip install --require-hashes -r requirements.txt`.
-
-Rebuild the table and its coverage counts:
-
-```
-python build_matrix.py
+```sh
+python build_matrix.py --check
 ```
 
-It rewrites `MATRIX.md`, `badges/` and the counts below; `python build_matrix.py --check` refuses a stale table or a stale count.
+To rebuild `MATRIX.md`, the files in `badges/` and the counts below, run `python build_matrix.py`.
 
 <!-- counts:start -->
 `python build_matrix.py` prints `N of 30: 28; no record read yet: 2 of 30` today. Rows with no record we can open: 2 of 30 (projects 9, 24): every cell is unsupported or not run. Rows whose source is withheld under the small-project rule: 1 (project 21); their inputs are named by SHA-256 under Replay in MATRIX.md.
 <!-- counts:end -->
- Each cell is marked "their records" (the project's own record bytes were read) or "our adapter" (code in `adapters/` carried their record to our reader, or their code to our corpus), and carries one of five verdicts: agrees, contradicted, cannot-tell, unsupported, not run. A contradicted cell names its basis, where the divergence sits and the revision it was judged against; a refusal inside a profile the project declares is unsupported, with the profile named. The builder refuses a cell that breaks these rules and any evidence path that does not resolve in this repository. A properties table beside the cells records independence, edit detection, declared digest inputs and the other cross-project checks.
 
-Reproduce one row: take the project's block under "Replay" in `MATRIX.md`, run it from the repository root, and compare the output with the run file its cells cite. CI replays the recorded runs of five projects on every pull request, and its mutation steps change one record and require the verdict to change, so a comparison that cannot fail is caught.
+## Replay one check
 
-Link a project's own row from its README with a badge (shields endpoint, one file per project in `badges/`):
+In a fresh virtual environment, install the same reader versions CI uses. Then try the PRIA reference check for [project 4](MATRIX.md#project-4). Its input is already in this repository.
+
+```sh
+python -m pip install --require-hashes -r requirements.txt
+python -I adapters/pria_reference.py records/pria-reference/statement.cose
+```
+
+This check compares digests. Expect `3/3 agree`. Each result matches its expected outcome, including the mismatch and the indeterminate result. Add `--mutation` to the second command to change the reference digest in memory. You should see `2/3 agree` and exit code 1.
+
+For other projects, follow the [replay instructions](MATRIX.md#replay) and compare the output with the file the cell cites. Some replays require a separate checkout.
+
+## Read a result
+
+“Their records” means the reader used the project's own bytes. “Our adapter” means code in [adapters/](adapters/) supplied the record to the reader or ran the project's code against the corpus. A cell with no run can have no source.
+
+A verdict can be `agrees`, `contradicted`, `cannot-tell`, `unsupported` or `not run`. A contradiction names its basis, the point of divergence and the revision tested. A refusal under the project's declared profile counts as `unsupported`. The builder checks these rules and verifies evidence paths. The properties table covers independence, edit detection and digest inputs.
+
+## Link a row
+
+Look up the project's file in [badges/](badges/). Replace both occurrences of `<id>` with the project number. Frozen reviews have no badge. You can still link directly to the row in `MATRIX.md`.
 
 ```
 [![evidence matrix](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/probityai/agent-evidence-matrix/main/badges/<id>.json)](https://github.com/probityai/agent-evidence-matrix/blob/main/MATRIX.md#project-<id>)
 ```
 
-Status: first run from the IETF 127 Hackathon, 10 November 2026. Propose a project by opening an issue or a pull request with a `matrix.json` entry, the adapter and its run output, following [docs/BRING-YOUR-VERIFIER.md](docs/BRING-YOUR-VERIFIER.md); its row lands after a maintainer records the review in `reviews.json`. CI rebuilds the table daily, warns when a pinned upstream moved, and replays the RFC 8785 corpus through `adapters/rfc8785_cli.py`. Answer sets are sealed before they are published with `tools/seal.py` (SEAL.sha256 and two RFC 3161 tokens).
+## Contribute
+
+The first run took place at the IETF 127 Hackathon on 10 November 2026. To propose a project, follow [Bring your verifier](docs/BRING-YOUR-VERIFIER.md). Open an issue or submit a pull request with a `matrix.json` entry, the adapter and its output. A maintainer records the review in `reviews.json` before the row lands.
+
+CI replays selected projects, checks that changed records affect results and runs the RFC 8785 corpus through `adapters/rfc8785_cli.py`. The daily build warns when a pinned upstream has moved. Before publication, `tools/seal.py` seals answer sets with `SEAL.sha256` and two RFC 3161 tokens.
 
 | Page | What it holds |
 |---|---|
@@ -43,4 +57,4 @@ Status: first run from the IETF 127 Hackathon, 10 November 2026. Propose a proje
 | [adapters/](adapters) | the adapters and their recorded runs |
 | [records/](records) | project records kept here because their source expires |
 | [docs/BRING-YOUR-VERIFIER.md](docs/BRING-YOUR-VERIFIER.md) | how a project adds its own verifier or canonicalizer, the producer-mode route for a project that emits no records, and the review gate |
-| [libraries/RESULTS.md](libraries/RESULTS.md) | RFC 8785 and DSSE cross-library run at current releases: 20,121 of 20,140 JCS cases agree byte for byte, DSSE PAE agrees 400 of 400 |
+| [libraries/RESULTS.md](libraries/RESULTS.md) | 20,121 of 20,140 JCS cases agree byte for byte and 400 of 400 DSSE PAE cases agree at the tested versions |
