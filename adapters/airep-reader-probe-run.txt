@@ -1,0 +1,70 @@
+replay: venv/bin/python -I adapters/airep-reader-probe.py AIREP_CHECKOUT
+reader agent-evidence-verify 0.10.0 claim lifecycle_binding/v1
+AIREP v0.2 fixtures at 3d62af2a3c217939a3556b741550c2563430322f
+ProbityAI control at agent-evidence-vectors 0.39.0 (87eae0bddf217e242c1d85c25c6271c5725f819f)
+input vectors-lifecycle-binding/cases/shape-complete/record.json sha256:7219d260ce364db516d15c921d619f3e6191f58c3825c5844fe44e0a8aef496d
+
+case probity-shape-complete
+artifact records.json sha256:852caf767252bc0c3993e522c66789d1c1f1db477561087aed6f016e78bfea82 bytes:2102
+artifact bindings.json sha256:a9f35a81384fd1d530754aa71636d25b9d9d6b4d2d0c49487c4d40582fd8fd8e bytes:271
+artifact revocation.json sha256:ee80b6002769e9f5e61026471b149c7006fdabb0f7545ef2356573251be343c7 bytes:89
+command: python -I -m agent_evidence_verify case.json --policy policy.json --json
+exit: 0
+stdout:
+{"case_id":"probity-shape-complete","checks":[{"controls":2,"decision":"d-1","detail":"2 authorizations and 1 executions agree","executions":1,"id":"group","instruction":"pause-1","state":"satisfied","status":"pass"}],"claim_type":"lifecycle_binding/v1","decision":"supported","policy_sha256":"15b6619aa9634d6fce1238124135163b15ab0a7adb5b376a0bb6c51e535a5ee3","reason":"satisfied","reference":{"verifier":{"id":"https://probityai.github.io/probity/verifiers/agent-evidence-verify","package_sha256":"591b19657b4a13aada74a34689d0b75deb7373d3c96eaca0ec50b92cd53a128a","version":"0.10.0"}},"schema_version":"probity-decision/v1","scope":{"bindings":{"length":271,"path":"bindings.json","sha256":"a9f35a81384fd1d530754aa71636d25b9d9d6b4d2d0c49487c4d40582fd8fd8e","status":"bound"},"does_not_establish":"that the executed bytes themselves were observed: the claim is about records, and an execution record is the executor's own report","evidence_states":{"failure":0,"indeterminate":0,"missing":0,"not_evaluated":0,"satisfied":1},"groups":1,"key_set_sha256":"36edf22c907a3e8ab1896d03255778c6826ab257fa9ccc5f7f6bffcad7ba6bdd","limit":"Reads decision, control and execution records against the consumer's key bindings and revocation snapshot. It shows, per (decision, instruction) group, whether the authenticated execution report names the action the authenticated control authorized; it does not show that the action ran.","records":{"length":2102,"path":"records.json","sha256":"852caf767252bc0c3993e522c66789d1c1f1db477561087aed6f016e78bfea82","status":"bound"},"revocation":{"length":89,"path":"revocation.json","sha256":"ee80b6002769e9f5e61026471b149c7006fdabb0f7545ef2356573251be343c7","status":"bound"}},"vantage":"independent"}
+stderr:
+(empty)
+
+case probity-shape-complete-invalid-tag
+artifact records.json sha256:cadc94886d16ec8b1ef73069c4476747f9c45697edd34937ec4b67a3632cba27 bytes:2107
+artifact bindings.json sha256:a9f35a81384fd1d530754aa71636d25b9d9d6b4d2d0c49487c4d40582fd8fd8e bytes:271
+artifact revocation.json sha256:ee80b6002769e9f5e61026471b149c7006fdabb0f7545ef2356573251be343c7 bytes:89
+command: python -I -m agent_evidence_verify case.json --policy policy.json --json
+exit: 0
+stdout:
+{"case_id":"probity-shape-complete-invalid-tag","checks":[{"detail":"records[0]: version 'unknown' and type 'decision' name no registered tag","id":"unregistered_tag","status":"fail"}],"claim_type":"lifecycle_binding/v1","decision":"contradicted","policy_sha256":"be2a899a6ea17107736d04ffce549e4f921274e8348d9c2f92c22a703420f705","reason":"unregistered_tag","reference":{"verifier":{"id":"https://probityai.github.io/probity/verifiers/agent-evidence-verify","package_sha256":"591b19657b4a13aada74a34689d0b75deb7373d3c96eaca0ec50b92cd53a128a","version":"0.10.0"}},"schema_version":"probity-decision/v1","scope":{"bindings":{"length":271,"path":"bindings.json","sha256":"a9f35a81384fd1d530754aa71636d25b9d9d6b4d2d0c49487c4d40582fd8fd8e","status":"bound"},"does_not_establish":"that the executed bytes themselves were observed: the claim is about records, and an execution record is the executor's own report","key_set_sha256":"36edf22c907a3e8ab1896d03255778c6826ab257fa9ccc5f7f6bffcad7ba6bdd","limit":"Reads decision, control and execution records against the consumer's key bindings and revocation snapshot. It shows, per (decision, instruction) group, whether the authenticated execution report names the action the authenticated control authorized; it does not show that the action ran.","records":{"length":2107,"path":"records.json","sha256":"cadc94886d16ec8b1ef73069c4476747f9c45697edd34937ec4b67a3632cba27","status":"bound"},"revocation":{"length":89,"path":"revocation.json","sha256":"ee80b6002769e9f5e61026471b149c7006fdabb0f7545ef2356573251be343c7","status":"bound"}},"vantage":"independent"}
+stderr:
+(empty)
+input reports/beta-2026-09-08/release-validation/lifecycle/bindings.json sha256:c0e552bf23884a95f515ec6db3db1adf553951c7997137db293bb78789d4d289
+input reports/beta-2026-09-08/release-validation/lifecycle/revocation.json sha256:67267c40ca39c51a32679548c64af11f1d70e69abf45140a306d6d6e231826c9
+input examples/v02/fixtures/complete.json sha256:2352daee8cd47547919b2b624915f10b656457b0cffc2bc860e4e5f3d144bb8a
+
+case airep-complete
+artifact records.json sha256:2352daee8cd47547919b2b624915f10b656457b0cffc2bc860e4e5f3d144bb8a bytes:7142
+artifact bindings.json sha256:9cbe5b12bcf4ccbef168fb48fc12691945a1e3ee75aed4ceb635585d8a6984da bytes:420
+artifact revocation.json sha256:718bdaa0f0685bb8f730dc4e531a72e1c78fc59ebd65e57a6a2add1e05aed256 bytes:147
+command: python -I -m agent_evidence_verify case.json --policy policy.json --json
+exit: 0
+stdout:
+{"case_id":"airep-complete","checks":[{"detail":"records[0]: version None and type 'decision' name no registered tag","id":"unregistered_tag","status":"fail"}],"claim_type":"lifecycle_binding/v1","decision":"contradicted","policy_sha256":"bf32d13ea5fa7a9c3a039f061d73986b65f9b43e1b5134d25661edc71e22c3b0","reason":"unregistered_tag","reference":{"verifier":{"id":"https://probityai.github.io/probity/verifiers/agent-evidence-verify","package_sha256":"591b19657b4a13aada74a34689d0b75deb7373d3c96eaca0ec50b92cd53a128a","version":"0.10.0"}},"schema_version":"probity-decision/v1","scope":{"bindings":{"length":420,"path":"bindings.json","sha256":"9cbe5b12bcf4ccbef168fb48fc12691945a1e3ee75aed4ceb635585d8a6984da","status":"bound"},"does_not_establish":"that the executed bytes themselves were observed: the claim is about records, and an execution record is the executor's own report","key_set_sha256":"3e2eede129b4652961ef7476ab9f76d7efd765e431703321214993a9b19048f6","limit":"Reads decision, control and execution records against the consumer's key bindings and revocation snapshot. It shows, per (decision, instruction) group, whether the authenticated execution report names the action the authenticated control authorized; it does not show that the action ran.","records":{"length":7142,"path":"records.json","sha256":"2352daee8cd47547919b2b624915f10b656457b0cffc2bc860e4e5f3d144bb8a","status":"bound"},"revocation":{"length":147,"path":"revocation.json","sha256":"718bdaa0f0685bb8f730dc4e531a72e1c78fc59ebd65e57a6a2add1e05aed256","status":"bound"}},"vantage":"independent"}
+stderr:
+(empty)
+input examples/v02/fixtures/no-execution.json sha256:ad82963d8a499bd176bf6ce13a4a18c8ae87bf11e8be91503c87ca8fbf34e480
+
+case airep-no-execution
+artifact records.json sha256:ad82963d8a499bd176bf6ce13a4a18c8ae87bf11e8be91503c87ca8fbf34e480 bytes:4450
+artifact bindings.json sha256:9cbe5b12bcf4ccbef168fb48fc12691945a1e3ee75aed4ceb635585d8a6984da bytes:420
+artifact revocation.json sha256:718bdaa0f0685bb8f730dc4e531a72e1c78fc59ebd65e57a6a2add1e05aed256 bytes:147
+command: python -I -m agent_evidence_verify case.json --policy policy.json --json
+exit: 0
+stdout:
+{"case_id":"airep-no-execution","checks":[{"detail":"records[0]: version None and type 'decision' name no registered tag","id":"unregistered_tag","status":"fail"}],"claim_type":"lifecycle_binding/v1","decision":"contradicted","policy_sha256":"872db31fc8c1c4569f8c219e0ed3390d095ea465177fe46f2ffa35f3726049a1","reason":"unregistered_tag","reference":{"verifier":{"id":"https://probityai.github.io/probity/verifiers/agent-evidence-verify","package_sha256":"591b19657b4a13aada74a34689d0b75deb7373d3c96eaca0ec50b92cd53a128a","version":"0.10.0"}},"schema_version":"probity-decision/v1","scope":{"bindings":{"length":420,"path":"bindings.json","sha256":"9cbe5b12bcf4ccbef168fb48fc12691945a1e3ee75aed4ceb635585d8a6984da","status":"bound"},"does_not_establish":"that the executed bytes themselves were observed: the claim is about records, and an execution record is the executor's own report","key_set_sha256":"3e2eede129b4652961ef7476ab9f76d7efd765e431703321214993a9b19048f6","limit":"Reads decision, control and execution records against the consumer's key bindings and revocation snapshot. It shows, per (decision, instruction) group, whether the authenticated execution report names the action the authenticated control authorized; it does not show that the action ran.","records":{"length":4450,"path":"records.json","sha256":"ad82963d8a499bd176bf6ce13a4a18c8ae87bf11e8be91503c87ca8fbf34e480","status":"bound"},"revocation":{"length":147,"path":"revocation.json","sha256":"718bdaa0f0685bb8f730dc4e531a72e1c78fc59ebd65e57a6a2add1e05aed256","status":"bound"}},"vantage":"independent"}
+stderr:
+(empty)
+input examples/v02/fixtures/toctou-mismatch.json sha256:2a98586bd95b0033bd51e7442910929ce39f2bff1fe45caa0bb18c3de00dba79
+
+case airep-toctou-mismatch
+artifact records.json sha256:2a98586bd95b0033bd51e7442910929ce39f2bff1fe45caa0bb18c3de00dba79 bytes:7143
+artifact bindings.json sha256:9cbe5b12bcf4ccbef168fb48fc12691945a1e3ee75aed4ceb635585d8a6984da bytes:420
+artifact revocation.json sha256:718bdaa0f0685bb8f730dc4e531a72e1c78fc59ebd65e57a6a2add1e05aed256 bytes:147
+command: python -I -m agent_evidence_verify case.json --policy policy.json --json
+exit: 0
+stdout:
+{"case_id":"airep-toctou-mismatch","checks":[{"detail":"records[0]: version None and type 'decision' name no registered tag","id":"unregistered_tag","status":"fail"}],"claim_type":"lifecycle_binding/v1","decision":"contradicted","policy_sha256":"6a085b4f02fb1a9a24f15a00dd357474e95343183f79ad371db2ad60ce81d5eb","reason":"unregistered_tag","reference":{"verifier":{"id":"https://probityai.github.io/probity/verifiers/agent-evidence-verify","package_sha256":"591b19657b4a13aada74a34689d0b75deb7373d3c96eaca0ec50b92cd53a128a","version":"0.10.0"}},"schema_version":"probity-decision/v1","scope":{"bindings":{"length":420,"path":"bindings.json","sha256":"9cbe5b12bcf4ccbef168fb48fc12691945a1e3ee75aed4ceb635585d8a6984da","status":"bound"},"does_not_establish":"that the executed bytes themselves were observed: the claim is about records, and an execution record is the executor's own report","key_set_sha256":"3e2eede129b4652961ef7476ab9f76d7efd765e431703321214993a9b19048f6","limit":"Reads decision, control and execution records against the consumer's key bindings and revocation snapshot. It shows, per (decision, instruction) group, whether the authenticated execution report names the action the authenticated control authorized; it does not show that the action ran.","records":{"length":7143,"path":"records.json","sha256":"2a98586bd95b0033bd51e7442910929ce39f2bff1fe45caa0bb18c3de00dba79","status":"bound"},"revocation":{"length":147,"path":"revocation.json","sha256":"718bdaa0f0685bb8f730dc4e531a72e1c78fc59ebd65e57a6a2add1e05aed256","status":"bound"}},"vantage":"independent"}
+stderr:
+(empty)
+
+matrix: unsupported for this reader version and admission route
+controls: 1 accepted and 1 refused after tag mutation
+unchanged AIREP: 3 refused at admission
+scope: record bytes were bound, and AIREP signature and lifecycle evaluation were unreached
