@@ -1,4 +1,4 @@
-"""Adapter: Succession Receipts (jsabey24/css-succession-receipts), Authority-Handoff Receipt, recomputed from the spec text.
+"""Adapter: Succession Receipts (jsabes24/css-succession-receipts), Authority-Handoff Receipt, recomputed from the spec text.
 
 Reads the checkout named by argument 1 and, with no code of theirs (the repository holds none), implements
 spec/authority-handoff-receipts.md Sections 3 and 4 steps 1 to 5 and runs every case of corpus/ahr-v0.1/r1 and
