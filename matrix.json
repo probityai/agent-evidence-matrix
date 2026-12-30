@@ -1221,7 +1221,7 @@
           "cell": "Authority-Handoff Receipt corpus ahr-v0.1/r1 and ahr-v0.2/r1 (25 cases): verification steps 1 to 5 of spec/authority-handoff-receipts.md re-derived from the spec text (canonical bytes, receipt hash, issuer proof, event hashes, event signatures, claim grounding, version claims)",
           "source": "their records",
           "verdict": "agrees",
-          "detail": "25 of 25 cases reach the manifest's verdict and, for each of the 20 failing cases, the same failing check (proof, evidence_hash, evidence_signature, claim_grounding, version_claims; none differ). Both golden receipts pass, including the Go-style event hash over the stored payload order. The repository holds no verifier, so the adapter is written from the spec alone. Second run from a second export is byte-identical; changing one byte of authority_scope in a copy of ahr-v0.1/r1/golden.json makes that case fail at proof, so the adapter reads the receipt bytes.",
+          "detail": "25 of 25 cases reach the manifest's verdict and, for each of the 23 failing cases, the same failing check (proof, evidence_hash, evidence_signature, claim_grounding, version_claims; none differ). Both golden receipts pass, including the Go-style event hash over the stored payload order. The repository holds no verifier, so the adapter is written from the spec alone. Second run from a second export is byte-identical; changing one byte of authority_scope in a copy of ahr-v0.1/r1/golden.json makes that case fail at proof, so the adapter reads the receipt bytes.",
           "evidence": "adapters/css-succession-run.txt (adapters/css_succession_adapter.py); adapters/css-succession-tamper-run.txt"
         },
         {
